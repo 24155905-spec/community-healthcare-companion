@@ -1,0 +1,1331 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sehat Saathi — Community Healthcare Companion</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        }
+
+        .focus-ring:focus-visible {
+            outline: 3px solid #f59e0b;
+            outline-offset: 3px;
+        }
+
+        .pulse-dot {
+            animation: pulseDot 1.8s infinite;
+        }
+
+        @keyframes pulseDot {
+
+            0%,
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+
+            50% {
+                transform: scale(1.25);
+                opacity: .65;
+            }
+        }
+    </style>
+</head>
+
+<body class="bg-slate-50 text-slate-900 min-h-screen">
+
+    <!-- Persistent safety banner -->
+    <div class="bg-red-700 text-white px-4 py-3 text-center text-sm md:text-base font-semibold">
+        <div class="max-w-7xl mx-auto flex items-center justify-center gap-2">
+            <i data-lucide="triangle-alert" class="w-5 h-5 shrink-0"></i>
+            <span>Medical Safety: This app supports healthcare access and medicine understanding. It does NOT replace a
+                doctor or diagnose illnesses.</span>
+        </div>
+    </div>
+
+    <!-- Header -->
+    <header class="sticky top-0 z-40 bg-white border-b border-slate-200 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+
+            <button id="brandButton" class="focus-ring flex items-center gap-3 text-left" aria-label="Go to dashboard">
+                <div class="w-11 h-11 rounded-xl bg-emerald-600 text-white flex items-center justify-center shadow">
+                    <i data-lucide="heart-pulse" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <div class="font-extrabold text-xl leading-none">Sehat Saathi</div>
+                    <div class="text-xs text-slate-500">Community Healthcare Companion</div>
+                </div>
+            </button>
+
+            <div class="flex items-center gap-2">
+                <button id="connectionToggle"
+                    class="focus-ring flex items-center gap-2 rounded-full px-4 py-2 bg-emerald-50 text-emerald-800 border border-emerald-200 font-bold text-sm"
+                    aria-pressed="false">
+                    <span id="connectionDot" class="pulse-dot w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+                    <span id="connectionText">Status: Connected (Online)</span>
+                </button>
+
+                <button id="menuButton" class="focus-ring md:hidden rounded-lg p-2 border border-slate-300"
+                    aria-label="Open navigation" aria-expanded="false">
+                    <i data-lucide="menu" class="w-5 h-5"></i>
+                </button>
+            </div>
+        </div>
+
+        <nav id="mainNav" class="hidden md:block border-t border-slate-100">
+            <div class="max-w-7xl mx-auto px-4 flex flex-wrap gap-1 py-2">
+                <button data-page="dashboard"
+                    class="nav-button focus-ring px-4 py-2 rounded-lg font-semibold text-sm bg-emerald-100 text-emerald-800">Dashboard</button>
+                <button data-page="prescription"
+                    class="nav-button focus-ring px-4 py-2 rounded-lg font-semibold text-sm text-slate-600 hover:bg-slate-100">Voice
+                    Prescription</button>
+                <button data-page="appointments"
+                    class="nav-button focus-ring px-4 py-2 rounded-lg font-semibold text-sm text-slate-600 hover:bg-slate-100">Appointments</button>
+                <button data-page="symptoms"
+                    class="nav-button focus-ring px-4 py-2 rounded-lg font-semibold text-sm text-slate-600 hover:bg-slate-100">Safety
+                    Check</button>
+            </div>
+        </nav>
+    </header>
+
+    <!-- App -->
+    <main class="max-w-7xl mx-auto px-4 py-6">
+
+        <!-- DASHBOARD -->
+        <section id="page-dashboard" class="page">
+            <div class="mb-6">
+                <p class="text-emerald-700 font-bold text-sm uppercase tracking-wide">Digital Health Card</p>
+                <h1 class="text-3xl md:text-4xl font-black mt-1">Namaste, Sita Devi</h1>
+                <p class="text-slate-600 mt-2">Your important health information, designed for simple access.</p>
+            </div>
+
+            <div class="grid lg:grid-cols-3 gap-5">
+
+                <!-- Health card -->
+                <article
+                    class="lg:col-span-2 bg-gradient-to-br from-emerald-700 to-teal-800 text-white rounded-3xl p-6 shadow-lg">
+                    <div class="flex items-start justify-between gap-4">
+                        <div>
+                            <p class="text-emerald-100 text-sm font-semibold">SEHAT SAATHI HEALTH CARD</p>
+                            <h2 class="text-3xl font-black mt-2">Sita Devi</h2>
+                            <p class="text-emerald-100 mt-1">Patient ID: SS-2026-1042</p>
+                        </div>
+                        <div class="bg-white/15 rounded-2xl p-3">
+                            <i data-lucide="id-card" class="w-9 h-9"></i>
+                        </div>
+                    </div>
+
+                    <div class="grid sm:grid-cols-3 gap-3 mt-8">
+                        <div class="bg-white/10 rounded-2xl p-4">
+                            <i data-lucide="calendar-days" class="w-6 h-6 mb-2"></i>
+                            <p class="text-xs text-emerald-100">Age</p>
+                            <p class="font-bold text-lg">54 years</p>
+                        </div>
+                        <div class="bg-white/10 rounded-2xl p-4">
+                            <i data-lucide="droplets" class="w-6 h-6 mb-2"></i>
+                            <p class="text-xs text-emerald-100">Blood Group</p>
+                            <p class="font-bold text-lg">B+</p>
+                        </div>
+                        <div class="bg-white/10 rounded-2xl p-4">
+                            <i data-lucide="map-pin" class="w-6 h-6 mb-2"></i>
+                            <p class="text-xs text-emerald-100">Health Centre</p>
+                            <p class="font-bold text-lg">Jan Seva PHC</p>
+                        </div>
+                    </div>
+
+                    <div class="mt-5 bg-white/10 rounded-2xl p-4 flex gap-3 items-center">
+                        <i data-lucide="shield-check" class="w-7 h-7 text-emerald-200"></i>
+                        <div>
+                            <p class="font-bold">Emergency information</p>
+                            <p class="text-sm text-emerald-100">Keep this card available when visiting a healthcare
+                                professional.</p>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- Quick actions -->
+                <aside class="bg-white rounded-3xl border border-slate-200 p-5 shadow-sm">
+                    <h2 class="font-extrabold text-xl">Quick Actions</h2>
+                    <p class="text-slate-500 text-sm mt-1">Large buttons for easy access.</p>
+
+                    <div class="grid gap-3 mt-5">
+                        <button data-page="prescription"
+                            class="focus-ring quick-action rounded-2xl bg-blue-50 border border-blue-200 p-4 flex items-center gap-4 text-left hover:bg-blue-100">
+                            <span class="w-12 h-12 rounded-xl bg-blue-600 text-white flex items-center justify-center">
+                                <i data-lucide="volume-2"></i>
+                            </span>
+                            <span>
+                                <span class="block font-bold">Listen to Medicines</span>
+                                <span class="text-sm text-slate-600">Hear prescription instructions</span>
+                            </span>
+                        </button>
+
+                        <button data-page="appointments"
+                            class="focus-ring quick-action rounded-2xl bg-purple-50 border border-purple-200 p-4 flex items-center gap-4 text-left hover:bg-purple-100">
+                            <span
+                                class="w-12 h-12 rounded-xl bg-purple-600 text-white flex items-center justify-center">
+                                <i data-lucide="calendar-plus"></i>
+                            </span>
+                            <span>
+                                <span class="block font-bold">Book Clinic Visit</span>
+                                <span class="text-sm text-slate-600">Save an appointment request</span>
+                            </span>
+                        </button>
+
+                        <button data-page="symptoms"
+                            class="focus-ring quick-action rounded-2xl bg-red-50 border border-red-200 p-4 flex items-center gap-4 text-left hover:bg-red-100">
+                            <span class="w-12 h-12 rounded-xl bg-red-600 text-white flex items-center justify-center">
+                                <i data-lucide="shield-alert"></i>
+                            </span>
+                            <span>
+                                <span class="block font-bold">Safety Check</span>
+                                <span class="text-sm text-slate-600">Get routed to a healthcare professional</span>
+                            </span>
+                        </button>
+                    </div>
+                </aside>
+            </div>
+
+            <!-- Medical timeline -->
+            <section class="mt-6 bg-white rounded-3xl border border-slate-200 shadow-sm p-5 md:p-7">
+                <div class="flex items-center justify-between gap-4 mb-6">
+                    <div>
+                        <p class="text-emerald-700 font-bold text-sm">HEALTH HISTORY</p>
+                        <h2 class="text-2xl font-black">Medical Timeline</h2>
+                    </div>
+                    <i data-lucide="history" class="w-8 h-8 text-slate-400"></i>
+                </div>
+
+                <div class="space-y-5">
+
+                    <div class="flex gap-4">
+                        <div class="relative flex flex-col items-center">
+                            <div
+                                class="w-12 h-12 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center">
+                                <i data-lucide="syringe"></i>
+                            </div>
+                            <div class="absolute top-12 bottom-[-20px] w-0.5 bg-slate-200"></div>
+                        </div>
+                        <div class="pb-2">
+                            <p class="font-bold text-lg">Vaccination recorded</p>
+                            <p class="text-sm text-slate-500">10 August 2026 • Jan Seva PHC</p>
+                            <span
+                                class="inline-flex mt-2 items-center gap-1 bg-emerald-100 text-emerald-800 rounded-full px-3 py-1 text-xs font-bold">
+                                <i data-lucide="check" class="w-3 h-3"></i> Completed
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="flex gap-4">
+                        <div class="relative flex flex-col items-center">
+                            <div
+                                class="w-12 h-12 rounded-full bg-amber-100 text-amber-700 flex items-center justify-center">
+                                <i data-lucide="pill"></i>
+                            </div>
+                            <div class="absolute top-12 bottom-[-20px] w-0.5 bg-slate-200"></div>
+                        </div>
+                        <div class="pb-2">
+                            <p class="font-bold text-lg">Medicine prescription added</p>
+                            <p class="text-sm text-slate-500">07 August 2026 • Dr. Ananya Rao</p>
+                            <span
+                                class="inline-flex mt-2 items-center gap-1 bg-amber-100 text-amber-800 rounded-full px-3 py-1 text-xs font-bold">
+                                <i data-lucide="clock" class="w-3 h-3"></i> Active
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="flex gap-4">
+                        <div class="w-12 h-12 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center">
+                            <i data-lucide="stethoscope"></i>
+                        </div>
+                        <div>
+                            <p class="font-bold text-lg">Routine health consultation</p>
+                            <p class="text-sm text-slate-500">22 July 2026 • Community Clinic</p>
+                            <span
+                                class="inline-flex mt-2 items-center gap-1 bg-blue-100 text-blue-800 rounded-full px-3 py-1 text-xs font-bold">
+                                <i data-lucide="file-check" class="w-3 h-3"></i> Recorded
+                            </span>
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+        </section>
+
+        <!-- PRESCRIPTION -->
+        <section id="page-prescription" class="page hidden">
+            <div class="mb-6">
+                <p class="text-blue-700 font-bold text-sm uppercase tracking-wide">Tradable Modular Asset</p>
+                <h1 class="text-3xl md:text-4xl font-black mt-1">Vernacular Voice Prescription Reader</h1>
+                <p class="text-slate-600 mt-2 max-w-3xl">
+                    Hear medicine instructions in a selected language using the browser's native speech engine.
+                    This reads provided prescription information; it does not prescribe, diagnose, or change medicines.
+                </p>
+            </div>
+
+            <div class="bg-blue-50 border border-blue-200 rounded-2xl p-4 mb-6 flex gap-3">
+                <i data-lucide="info" class="w-6 h-6 text-blue-700 shrink-0"></i>
+                <div class="text-sm text-blue-950">
+                    <strong>Important:</strong> Confirm every medicine, dose, and timing with your doctor or pharmacist.
+                    If the prescription is unclear, do not guess.
+                </div>
+            </div>
+
+            <div class="grid lg:grid-cols-3 gap-5">
+
+                <aside class="bg-white rounded-3xl border border-slate-200 shadow-sm p-5">
+                    <label for="languageSelect" class="block font-extrabold text-lg mb-2">Choose language</label>
+                    <select id="languageSelect"
+                        class="focus-ring w-full rounded-xl border border-slate-300 px-4 py-3 text-lg bg-white">
+                        <option value="hi-IN">हिन्दी — Hindi</option>
+                        <option value="bn-IN">বাংলা — Bengali</option>
+                        <option value="or-IN">ଓଡ଼ିଆ — Odia</option>
+                        <option value="en-IN">English</option>
+                    </select>
+
+                    <div class="mt-5 rounded-2xl bg-slate-50 p-4">
+                        <div class="flex gap-3">
+                            <i data-lucide="accessibility" class="w-6 h-6 text-emerald-700 shrink-0"></i>
+                            <div>
+                                <p class="font-bold">Low-literacy friendly</p>
+                                <p class="text-sm text-slate-600 mt-1">Large controls reduce dependence on reading
+                                    complex medical instructions.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button id="stopSpeechButton"
+                        class="focus-ring mt-4 w-full rounded-xl border border-red-200 bg-red-50 text-red-700 px-4 py-3 font-bold flex items-center justify-center gap-2 hover:bg-red-100">
+                        <i data-lucide="volume-x"></i>
+                        Stop Voice
+                    </button>
+
+                    <p id="speechStatus" class="text-sm text-slate-500 mt-3 text-center">Ready to read.</p>
+                </aside>
+
+                <div class="lg:col-span-2 space-y-4" id="medicineList"></div>
+            </div>
+        </section>
+
+        <!-- APPOINTMENTS -->
+        <section id="page-appointments" class="page hidden">
+            <div class="mb-6">
+                <p class="text-purple-700 font-bold text-sm uppercase tracking-wide">Clinic Access</p>
+                <h1 class="text-3xl md:text-4xl font-black mt-1">Appointment Request</h1>
+                <p class="text-slate-600 mt-2">When offline, requests are stored locally and can be synced later.</p>
+            </div>
+
+            <div id="offlineAppointmentNotice"
+                class="hidden bg-amber-50 border border-amber-300 text-amber-950 rounded-2xl p-4 mb-5 flex gap-3">
+                <i data-lucide="wifi-off" class="w-6 h-6 shrink-0"></i>
+                <div>
+                    <strong>Offline Mode:</strong> Your appointment request will be saved to the local queue on this
+                    device.
+                </div>
+            </div>
+
+            <div class="grid lg:grid-cols-3 gap-5">
+                <form id="appointmentForm"
+                    class="lg:col-span-2 bg-white border border-slate-200 rounded-3xl shadow-sm p-5 md:p-7">
+                    <div class="grid md:grid-cols-2 gap-5">
+                        <div>
+                            <label for="appointmentName" class="block font-bold mb-2">Patient name</label>
+                            <input id="appointmentName" required value="Sita Devi"
+                                class="focus-ring w-full rounded-xl border border-slate-300 px-4 py-3 text-lg" />
+                        </div>
+
+                        <div>
+                            <label for="clinic" class="block font-bold mb-2">Preferred clinic</label>
+                            <select id="clinic" required
+                                class="focus-ring w-full rounded-xl border border-slate-300 px-4 py-3 text-lg bg-white">
+                                <option>Jan Seva PHC</option>
+                                <option>Community Health Centre</option>
+                                <option>District Public Hospital</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label for="appointmentDate" class="block font-bold mb-2">Preferred date</label>
+                            <input id="appointmentDate" type="date" required
+                                class="focus-ring w-full rounded-xl border border-slate-300 px-4 py-3 text-lg" />
+                        </div>
+
+                        <div>
+                            <label for="appointmentTime" class="block font-bold mb-2">Preferred time</label>
+                            <select id="appointmentTime" required
+                                class="focus-ring w-full rounded-xl border border-slate-300 px-4 py-3 text-lg bg-white">
+                                <option>09:00 AM</option>
+                                <option>11:00 AM</option>
+                                <option>02:00 PM</option>
+                                <option>04:00 PM</option>
+                            </select>
+                        </div>
+
+                        <div class="md:col-span-2">
+                            <label for="appointmentReason" class="block font-bold mb-2">Reason for visit</label>
+                            <textarea id="appointmentReason" required rows="4"
+                                placeholder="Briefly describe what you want to discuss with the doctor."
+                                class="focus-ring w-full rounded-xl border border-slate-300 px-4 py-3 text-lg"></textarea>
+                        </div>
+                    </div>
+
+                    <div class="mt-6 flex flex-col sm:flex-row gap-3">
+                        <button type="submit"
+                            class="focus-ring flex-1 rounded-xl bg-purple-700 text-white px-5 py-4 font-extrabold text-lg hover:bg-purple-800 flex items-center justify-center gap-2">
+                            <i data-lucide="calendar-check"></i>
+                            Save Appointment Request
+                        </button>
+                    </div>
+                </form>
+
+                <aside class="bg-white border border-slate-200 rounded-3xl shadow-sm p-5">
+                    <div class="flex items-center justify-between">
+                        <h2 class="font-extrabold text-xl">Local Queue</h2>
+                        <span id="queueCount"
+                            class="rounded-full bg-purple-100 text-purple-800 px-3 py-1 text-sm font-bold">0</span>
+                    </div>
+                    <p class="text-sm text-slate-500 mt-2">Saved locally using browser localStorage.</p>
+
+                    <div id="queueList" class="mt-5 space-y-3"></div>
+
+                    <button id="clearQueueButton"
+                        class="focus-ring hidden mt-5 w-full rounded-xl border border-slate-300 px-4 py-3 font-bold hover:bg-slate-50">
+                        Clear Local Queue
+                    </button>
+                </aside>
+            </div>
+        </section>
+
+        <!-- SAFETY -->
+        <section id="page-symptoms" class="page hidden">
+            <div class="mb-6">
+                <p class="text-red-700 font-bold text-sm uppercase tracking-wide">Safety-First Triage</p>
+                <h1 class="text-3xl md:text-4xl font-black mt-1">Symptom Safety Check</h1>
+                <p class="text-slate-600 mt-2">This screen is a routing guardrail, not a diagnostic tool.</p>
+            </div>
+
+            <div class="bg-red-50 border-2 border-red-300 rounded-3xl p-5 md:p-7 mb-6">
+                <div class="flex gap-4">
+                    <div class="w-12 h-12 rounded-xl bg-red-600 text-white flex items-center justify-center shrink-0">
+                        <i data-lucide="shield-alert" class="w-7 h-7"></i>
+                    </div>
+                    <div>
+                        <h2 class="font-black text-xl text-red-900">Doctor Guardrail</h2>
+                        <p class="text-red-900 mt-1">
+                            The system deliberately does not tell you what disease you have. Symptoms must be assessed
+                            by a qualified healthcare professional.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid lg:grid-cols-3 gap-5">
+                <form id="symptomForm"
+                    class="lg:col-span-2 bg-white rounded-3xl border border-slate-200 shadow-sm p-5 md:p-7">
+                    <h2 class="text-2xl font-black">Tell us what is happening</h2>
+                    <p class="text-slate-500 mt-1">Your answer is used only for safety routing.</p>
+
+                    <div class="mt-6 space-y-5">
+                        <div>
+                            <label for="symptomText" class="block font-bold mb-2">What symptoms are you
+                                experiencing?</label>
+                            <textarea id="symptomText" required rows="5"
+                                placeholder="For example: fever, cough, pain, dizziness..."
+                                class="focus-ring w-full rounded-xl border border-slate-300 px-4 py-3 text-lg"></textarea>
+                        </div>
+
+                        <fieldset>
+                            <legend class="font-bold mb-3">Are symptoms severe or rapidly getting worse?</legend>
+                            <div class="grid sm:grid-cols-2 gap-3">
+                                <label
+                                    class="focus-ring cursor-pointer rounded-xl border border-slate-300 p-4 flex gap-3 items-center">
+                                    <input required type="radio" name="severity" value="yes" class="w-5 h-5" />
+                                    <span class="font-semibold">Yes</span>
+                                </label>
+                                <label
+                                    class="focus-ring cursor-pointer rounded-xl border border-slate-300 p-4 flex gap-3 items-center">
+                                    <input type="radio" name="severity" value="no" class="w-5 h-5" />
+                                    <span class="font-semibold">No</span>
+                                </label>
+                            </div>
+                        </fieldset>
+
+                        <label class="flex gap-3 items-start bg-slate-50 rounded-xl p-4">
+                            <input id="safetyConsent" required type="checkbox" class="mt-1 w-5 h-5" />
+                            <span class="text-sm">
+                                I understand that this application cannot diagnose illness and I should seek
+                                professional medical care.
+                            </span>
+                        </label>
+
+                        <button type="submit"
+                            class="focus-ring w-full rounded-xl bg-red-700 text-white px-5 py-4 font-extrabold text-lg hover:bg-red-800 flex items-center justify-center gap-2">
+                            <i data-lucide="hospital"></i>
+                            Run Safety Routing
+                        </button>
+                    </div>
+                </form>
+
+                <aside id="triageResult"
+                    class="bg-slate-100 rounded-3xl p-6 border border-slate-200 flex flex-col justify-center">
+                    <i data-lucide="heart-handshake" class="w-12 h-12 text-slate-400 mb-4"></i>
+                    <h2 class="font-black text-xl">Safety result</h2>
+                    <p class="text-slate-600 mt-2">Complete the form to receive the application's safety-routing
+                        instruction.</p>
+                </aside>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-slate-200 bg-white mt-8">
+        <div class="max-w-7xl mx-auto px-4 py-6 text-center">
+            <p class="font-bold">Sehat Saathi • HACQUIRE 2026 • PS-02 Community Healthcare Companion</p>
+            <p class="text-sm text-slate-500 mt-1">
+                Prototype only. Not a medical device. Not a substitute for a doctor, pharmacist, emergency service, or
+                public clinic.
+            </p>
+        </div>
+    </footer>
+
+    <!-- Toast -->
+    <div id="toastContainer" class="fixed bottom-5 right-5 z-50 space-y-3 w-[min(92vw,380px)]"></div>
+
+    <script>
+        /*
+          ================================================================
+          TRADABLE ASSET
+          VernacularVoiceEngine
+          ----------------------------------------------------------------
+          This class is intentionally self-contained so it can be extracted
+          into a standalone JavaScript repository/package.
+    
+          Responsibility:
+          - Accept prescription text
+          - Select a Web Speech API language
+          - Speak the supplied text
+          - Stop active speech
+          - Report browser speech capability
+    
+          It does NOT:
+          - Diagnose
+          - Prescribe
+          - Modify medicine instructions
+          - Determine a medicine dosage
+          ================================================================
+        */
+
+        class VernacularVoiceEngine {
+            constructor(options = {}) {
+                this.synth = window.speechSynthesis || null;
+                this.defaultRate = Number.isFinite(options.rate) ? options.rate : 0.82;
+                this.defaultPitch = Number.isFinite(options.pitch) ? options.pitch : 1;
+                this.currentLanguage = options.language || "hi-IN";
+                this.onStart = typeof options.onStart === "function" ? options.onStart : () => { };
+                this.onEnd = typeof options.onEnd === "function" ? options.onEnd : () => { };
+                this.onError = typeof options.onError === "function" ? options.onError : () => { };
+            }
+
+            isSupported() {
+                return Boolean(this.synth && "SpeechSynthesisUtterance" in window);
+            }
+
+            setLanguage(language) {
+                this.currentLanguage = String(language || "en-IN");
+            }
+
+            getLanguage() {
+                return this.currentLanguage;
+            }
+
+            getVoiceForLanguage(language) {
+                if (!this.synth) {
+                    return null;
+                }
+
+                const voices = this.synth.getVoices();
+                if (!Array.isArray(voices) || voices.length === 0) {
+                    return null;
+                }
+
+                const normalizedLanguage = String(language || this.currentLanguage).toLowerCase();
+
+                const exact = voices.find(
+                    voice => String(voice.lang || "").toLowerCase() === normalizedLanguage
+                );
+
+                if (exact) {
+                    return exact;
+                }
+
+                const baseLanguage = normalizedLanguage.split("-")[0];
+
+                return voices.find(
+                    voice => String(voice.lang || "").toLowerCase().startsWith(baseLanguage)
+                ) || null;
+            }
+
+            speak(text, options = {}) {
+                if (!this.isSupported()) {
+                    const error = new Error("Web Speech API is not supported in this browser.");
+                    this.onError(error);
+                    return false;
+                }
+
+                const cleanText = String(text || "").trim();
+
+                if (!cleanText) {
+                    const error = new Error("There is no prescription text to read.");
+                    this.onError(error);
+                    return false;
+                }
+
+                const language = options.language || this.currentLanguage;
+                const utterance = new SpeechSynthesisUtterance(cleanText);
+
+                utterance.lang = language;
+                utterance.rate = Number.isFinite(options.rate) ? options.rate : this.defaultRate;
+                utterance.pitch = Number.isFinite(options.pitch) ? options.pitch : this.defaultPitch;
+                utterance.volume = Number.isFinite(options.volume) ? options.volume : 1;
+
+                const selectedVoice = this.getVoiceForLanguage(language);
+
+                if (selectedVoice) {
+                    utterance.voice = selectedVoice;
+                }
+
+                utterance.onstart = () => {
+                    this.onStart({ text: cleanText, language });
+                };
+
+                utterance.onend = () => {
+                    this.onEnd({ text: cleanText, language });
+                };
+
+                utterance.onerror = event => {
+                    const error = new Error(
+                        event && event.error
+                            ? `Speech synthesis error: ${event.error}`
+                            : "Speech synthesis failed."
+                    );
+                    this.onError(error);
+                };
+
+                this.synth.cancel();
+                this.synth.speak(utterance);
+
+                return true;
+            }
+
+            stop() {
+                if (!this.isSupported()) {
+                    return false;
+                }
+
+                this.synth.cancel();
+                return true;
+            }
+        }
+
+        /*
+          ================================================================
+          Application data
+          ================================================================
+        */
+
+        const STORAGE_KEYS = Object.freeze({
+            offline: "sehatSaathiOffline",
+            appointments: "sehatSaathiAppointmentQueue",
+            selectedLanguage: "sehatSaathiVoiceLanguage"
+        });
+
+        const medicines = [
+            {
+                id: "med-1",
+                name: {
+                    "hi-IN": "पैरासिटामोल",
+                    "bn-IN": "প্যারাসিটামল",
+                    "or-IN": "ପାରାସିଟାମଲ୍",
+                    "en-IN": "Paracetamol"
+                },
+                instruction: {
+                    "hi-IN": "डॉक्टर द्वारा लिखे अनुसार लें। अगली खुराक लेने से पहले अपने डॉक्टर या फार्मासिस्ट की सलाह मानें।",
+                    "bn-IN": "ডাক্তারের লিখে দেওয়া নিয়ম অনুযায়ী নিন। পরের ডোজ নেওয়ার আগে ডাক্তার বা ফার্মাসিস্টের পরামর্শ অনুসরণ করুন।",
+                    "or-IN": "ଡାକ୍ତର ଲେଖିଥିବା ନିୟମ ଅନୁସାରେ ନିଅନ୍ତୁ। ପରବର୍ତ୍ତୀ ଡୋଜ୍ ନେବା ପୂର୍ବରୁ ଡାକ୍ତର କିମ୍ବା ଫାର୍ମାସିଷ୍ଟଙ୍କ ପରାମର୍ଶ ମାନନ୍ତୁ।",
+                    "en-IN": "Take exactly as written by your doctor. Follow your doctor's or pharmacist's instructions before taking the next dose."
+                },
+                icon: "pill",
+                color: "blue"
+            },
+            {
+                id: "med-2",
+                name: {
+                    "hi-IN": "मेटफॉर्मिन",
+                    "bn-IN": "মেটফর্মিন",
+                    "or-IN": "ମେଟଫର୍ମିନ୍",
+                    "en-IN": "Metformin"
+                },
+                instruction: {
+                    "hi-IN": "इसे केवल उसी समय और मात्रा में लें जो आपके डॉक्टर ने लिखी है। कोई बदलाव डॉक्टर से पूछकर करें।",
+                    "bn-IN": "শুধুমাত্র ডাক্তার যে সময় এবং পরিমাণ লিখেছেন সেই অনুযায়ী নিন। কোনো পরিবর্তন করার আগে ডাক্তারের সঙ্গে কথা বলুন।",
+                    "or-IN": "କେବଳ ଡାକ୍ତର ଲେଖିଥିବା ସମୟ ଏବଂ ପରିମାଣ ଅନୁସାରେ ନିଅନ୍ତୁ। କୌଣସି ପରିବର୍ତ୍ତନ ପୂର୍ବରୁ ଡାକ୍ତରଙ୍କ ସହ କଥା ହୁଅନ୍ତୁ।",
+                    "en-IN": "Take only at the time and in the amount written by your doctor. Ask your doctor before making any change."
+                },
+                icon: "circle-plus",
+                color: "emerald"
+            },
+            {
+                id: "med-3",
+                name: {
+                    "hi-IN": "अम्लोडिपिन",
+                    "bn-IN": "অ্যামলোডিপিন",
+                    "or-IN": "ଆମ୍ଲୋଡିପିନ୍",
+                    "en-IN": "Amlodipine"
+                },
+                instruction: {
+                    "hi-IN": "अपने डॉक्टर के निर्देश के अनुसार लें। दवा बंद या बदलने से पहले डॉक्टर से बात करें।",
+                    "bn-IN": "আপনার ডাক্তারের নির্দেশ অনুযায়ী নিন। ওষুধ বন্ধ বা পরিবর্তন করার আগে ডাক্তারের সঙ্গে কথা বলুন।",
+                    "or-IN": "ଆପଣଙ୍କ ଡାକ୍ତରଙ୍କ ନିର୍ଦ୍ଦେଶ ଅନୁସାରେ ନିଅନ୍ତୁ। ଔଷଧ ବନ୍ଦ କିମ୍ବା ବଦଳାଇବା ପୂର୍ବରୁ ଡାକ୍ତରଙ୍କ ସହ କଥା ହୁଅନ୍ତୁ।",
+                    "en-IN": "Take according to your doctor's instructions. Speak with your doctor before stopping or changing the medicine."
+                },
+                icon: "heart",
+                color: "rose"
+            }
+        ];
+
+        /*
+          ================================================================
+          Utility functions
+          ================================================================
+        */
+
+        function readLocalStorage(key, fallback) {
+            try {
+                const value = localStorage.getItem(key);
+
+                if (value === null) {
+                    return fallback;
+                }
+
+                return JSON.parse(value);
+            } catch (error) {
+                console.error(`Unable to read localStorage key "${key}".`, error);
+                return fallback;
+            }
+        }
+
+        function writeLocalStorage(key, value) {
+            try {
+                localStorage.setItem(key, JSON.stringify(value));
+                return true;
+            } catch (error) {
+                console.error(`Unable to write localStorage key "${key}".`, error);
+                showToast("Local storage is unavailable on this browser.", "error");
+                return false;
+            }
+        }
+
+        function showToast(message, type = "success") {
+            const container = document.getElementById("toastContainer");
+
+            const toast = document.createElement("div");
+            toast.className = [
+                "rounded-2xl",
+                "shadow-xl",
+                "border",
+                "px-4",
+                "py-4",
+                "flex",
+                "items-start",
+                "gap-3",
+                "bg-white"
+            ].join(" ");
+
+            const iconName = type === "error"
+                ? "circle-alert"
+                : type === "warning"
+                    ? "triangle-alert"
+                    : "check-circle";
+
+            const iconColor = type === "error"
+                ? "text-red-600"
+                : type === "warning"
+                    ? "text-amber-600"
+                    : "text-emerald-600";
+
+            const icon = document.createElement("i");
+            icon.setAttribute("data-lucide", iconName);
+            icon.className = `w-6 h-6 ${iconColor} shrink-0`;
+
+            const text = document.createElement("p");
+            text.className = "font-semibold text-sm text-slate-800";
+            text.textContent = message;
+
+            toast.appendChild(icon);
+            toast.appendChild(text);
+            container.appendChild(toast);
+
+            lucide.createIcons();
+
+            window.setTimeout(() => {
+                toast.classList.add("opacity-0", "translate-y-2", "transition-all", "duration-300");
+
+                window.setTimeout(() => {
+                    toast.remove();
+                }, 350);
+            }, 3500);
+        }
+
+        function getTodayISODate() {
+            const now = new Date();
+            const year = now.getFullYear();
+            const month = String(now.getMonth() + 1).padStart(2, "0");
+            const day = String(now.getDate()).padStart(2, "0");
+
+            return `${year}-${month}-${day}`;
+        }
+
+        function escapeHtml(value) {
+            const div = document.createElement("div");
+            div.textContent = String(value ?? "");
+            return div.innerHTML;
+        }
+
+        /*
+          ================================================================
+          Application state
+          ================================================================
+        */
+
+        let isOffline = Boolean(readLocalStorage(STORAGE_KEYS.offline, false));
+
+        let appointmentQueue = readLocalStorage(
+            STORAGE_KEYS.appointments,
+            []
+        );
+
+        if (!Array.isArray(appointmentQueue)) {
+            appointmentQueue = [];
+        }
+
+        let selectedLanguage = readLocalStorage(
+            STORAGE_KEYS.selectedLanguage,
+            "hi-IN"
+        );
+
+        const voiceEngine = new VernacularVoiceEngine({
+            language: selectedLanguage,
+            rate: 0.78,
+            pitch: 1,
+            onStart: ({ language }) => {
+                const speechStatus = document.getElementById("speechStatus");
+                speechStatus.textContent = `Reading prescription in ${getLanguageLabel(language)}...`;
+                speechStatus.className = "text-sm text-blue-700 mt-3 text-center font-semibold";
+            },
+            onEnd: () => {
+                const speechStatus = document.getElementById("speechStatus");
+                speechStatus.textContent = "Finished reading. Ready for the next medicine.";
+                speechStatus.className = "text-sm text-emerald-700 mt-3 text-center font-semibold";
+            },
+            onError: error => {
+                const speechStatus = document.getElementById("speechStatus");
+                speechStatus.textContent = "Voice playback could not start.";
+                speechStatus.className = "text-sm text-red-700 mt-3 text-center font-semibold";
+                showToast(error.message, "error");
+            }
+        });
+
+        /*
+          ================================================================
+          Navigation
+          ================================================================
+        */
+
+        function showPage(pageName) {
+            const pages = document.querySelectorAll(".page");
+
+            pages.forEach(page => {
+                page.classList.add("hidden");
+            });
+
+            const selectedPage = document.getElementById(`page-${pageName}`);
+
+            if (selectedPage) {
+                selectedPage.classList.remove("hidden");
+            }
+
+            document.querySelectorAll(".nav-button").forEach(button => {
+                const isActive = button.dataset.page === pageName;
+
+                button.classList.toggle("bg-emerald-100", isActive);
+                button.classList.toggle("text-emerald-800", isActive);
+                button.classList.toggle("text-slate-600", !isActive);
+            });
+
+            document.getElementById("mainNav").classList.add("md:block");
+            document.getElementById("mainNav").classList.remove("hidden");
+            document.getElementById("menuButton").setAttribute("aria-expanded", "false");
+
+            if (pageName === "prescription") {
+                renderMedicineList();
+            }
+
+            if (pageName === "appointments") {
+                updateOfflineAppointmentNotice();
+                renderAppointmentQueue();
+            }
+
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+
+        function getLanguageLabel(language) {
+            const labels = {
+                "hi-IN": "Hindi",
+                "bn-IN": "Bengali",
+                "or-IN": "Odia",
+                "en-IN": "English"
+            };
+
+            return labels[language] || "English";
+        }
+
+        /*
+          ================================================================
+          Prescription UI
+          ================================================================
+        */
+
+        function buildMedicineCard(medicine) {
+            const name = medicine.name[selectedLanguage] || medicine.name["en-IN"];
+            const instruction = medicine.instruction[selectedLanguage] || medicine.instruction["en-IN"];
+
+            const colorClasses = {
+                blue: {
+                    wrapper: "bg-blue-50 border-blue-200",
+                    icon: "bg-blue-600",
+                    button: "bg-blue-700 hover:bg-blue-800"
+                },
+                emerald: {
+                    wrapper: "bg-emerald-50 border-emerald-200",
+                    icon: "bg-emerald-600",
+                    button: "bg-emerald-700 hover:bg-emerald-800"
+                },
+                rose: {
+                    wrapper: "bg-rose-50 border-rose-200",
+                    icon: "bg-rose-600",
+                    button: "bg-rose-700 hover:bg-rose-800"
+                }
+            };
+
+            const colors = colorClasses[medicine.color] || colorClasses.blue;
+
+            const article = document.createElement("article");
+            article.className = `${colors.wrapper} border rounded-3xl p-5 md:p-6 shadow-sm`;
+
+            article.innerHTML = `
+        <div class="flex flex-col md:flex-row md:items-center gap-5">
+          <div class="w-16 h-16 ${colors.icon} text-white rounded-2xl flex items-center justify-center shrink-0">
+            <i data-lucide="${escapeHtml(medicine.icon)}" class="w-8 h-8"></i>
+          </div>
+
+          <div class="flex-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <h2 class="text-2xl font-black">${escapeHtml(name)}</h2>
+              <span class="rounded-full bg-white/80 px-3 py-1 text-xs font-bold text-slate-600">Doctor-provided</span>
+            </div>
+
+            <p class="mt-2 text-slate-700 leading-relaxed">${escapeHtml(instruction)}</p>
+          </div>
+
+          <button
+            type="button"
+            class="focus-ring listen-button shrink-0 w-full md:w-auto ${colors.button} text-white rounded-2xl px-5 py-4 font-extrabold text-lg flex items-center justify-center gap-3 shadow-sm"
+            data-medicine-id="${escapeHtml(medicine.id)}"
+          >
+            <i data-lucide="volume-2"></i>
+            Listen to Prescription
+          </button>
+        </div>
+      `;
+
+            return article;
+        }
+
+        function renderMedicineList() {
+            const list = document.getElementById("medicineList");
+            list.innerHTML = "";
+
+            medicines.forEach(medicine => {
+                list.appendChild(buildMedicineCard(medicine));
+            });
+
+            document.querySelectorAll(".listen-button").forEach(button => {
+                button.addEventListener("click", () => {
+                    const medicineId = button.dataset.medicineId;
+                    speakMedicine(medicineId);
+                });
+            });
+
+            lucide.createIcons();
+        }
+
+        function speakMedicine(medicineId) {
+            const medicine = medicines.find(item => item.id === medicineId);
+
+            if (!medicine) {
+                showToast("Medicine information could not be found.", "error");
+                return;
+            }
+
+            const name = medicine.name[selectedLanguage] || medicine.name["en-IN"];
+            const instruction = medicine.instruction[selectedLanguage] || medicine.instruction["en-IN"];
+
+            const speechText = `${name}. ${instruction}`;
+
+            if (!voiceEngine.isSupported()) {
+                showToast("Your browser does not support speech synthesis. Try a modern Chrome or Edge browser.", "error");
+                return;
+            }
+
+            const started = voiceEngine.speak(speechText, {
+                language: selectedLanguage,
+                rate: 0.78
+            });
+
+            if (started) {
+                showToast(`Reading ${name}`, "success");
+            }
+        }
+
+        function handleLanguageChange(event) {
+            selectedLanguage = event.target.value;
+            voiceEngine.setLanguage(selectedLanguage);
+
+            writeLocalStorage(
+                STORAGE_KEYS.selectedLanguage,
+                selectedLanguage
+            );
+
+            voiceEngine.stop();
+
+            renderMedicineList();
+
+            document.getElementById("speechStatus").textContent =
+                `Language changed to ${getLanguageLabel(selectedLanguage)}.`;
+
+            showToast(`Voice language set to ${getLanguageLabel(selectedLanguage)}.`);
+        }
+
+        /*
+          ================================================================
+          Offline mode
+          ================================================================
+        */
+
+        function setOfflineMode(nextValue) {
+            isOffline = Boolean(nextValue);
+
+            writeLocalStorage(STORAGE_KEYS.offline, isOffline);
+
+            updateConnectionUI();
+            updateOfflineAppointmentNotice();
+
+            if (isOffline) {
+                showToast("Offline Mode enabled. New appointment requests will be queued locally.", "warning");
+            } else {
+                showToast("Status: Connected (Online).", "success");
+            }
+        }
+
+        function updateConnectionUI() {
+            const text = document.getElementById("connectionText");
+            const dot = document.getElementById("connectionDot");
+            const button = document.getElementById("connectionToggle");
+
+            if (isOffline) {
+                text.textContent = "Offline Mode";
+                dot.className = "w-2.5 h-2.5 rounded-full bg-amber-500";
+                button.className = "focus-ring flex items-center gap-2 rounded-full px-4 py-2 bg-amber-50 text-amber-900 border border-amber-200 font-bold text-sm";
+                button.setAttribute("aria-pressed", "true");
+            } else {
+                text.textContent = "Status: Connected (Online)";
+                dot.className = "pulse-dot w-2.5 h-2.5 rounded-full bg-emerald-500";
+                button.className = "focus-ring flex items-center gap-2 rounded-full px-4 py-2 bg-emerald-50 text-emerald-800 border border-emerald-200 font-bold text-sm";
+                button.setAttribute("aria-pressed", "false");
+            }
+        }
+
+        function updateOfflineAppointmentNotice() {
+            const notice = document.getElementById("offlineAppointmentNotice");
+
+            if (isOffline) {
+                notice.classList.remove("hidden");
+            } else {
+                notice.classList.add("hidden");
+            }
+        }
+
+        /*
+          ================================================================
+          Appointment queue
+          ================================================================
+        */
+
+        function handleAppointmentSubmit(event) {
+            event.preventDefault();
+
+            const name = document.getElementById("appointmentName").value.trim();
+            const clinic = document.getElementById("clinic").value;
+            const date = document.getElementById("appointmentDate").value;
+            const time = document.getElementById("appointmentTime").value;
+            const reason = document.getElementById("appointmentReason").value.trim();
+
+            if (!name || !clinic || !date || !time || !reason) {
+                showToast("Please complete all appointment fields.", "error");
+                return;
+            }
+
+            const appointment = {
+                id: `APT-${Date.now()}`,
+                name,
+                clinic,
+                date,
+                time,
+                reason,
+                createdAt: new Date().toISOString(),
+                syncStatus: isOffline ? "queued-offline" : "saved-online-simulation"
+            };
+
+            appointmentQueue.unshift(appointment);
+
+            const saved = writeLocalStorage(
+                STORAGE_KEYS.appointments,
+                appointmentQueue
+            );
+
+            if (!saved) {
+                return;
+            }
+
+            renderAppointmentQueue();
+
+            if (isOffline) {
+                showToast("Saved to local queue", "warning");
+            } else {
+                showToast("Appointment request saved in this demo database.", "success");
+            }
+
+            document.getElementById("appointmentReason").value = "";
+        }
+
+        function renderAppointmentQueue() {
+            const list = document.getElementById("queueList");
+            const count = document.getElementById("queueCount");
+            const clearButton = document.getElementById("clearQueueButton");
+
+            count.textContent = String(appointmentQueue.length);
+            list.innerHTML = "";
+
+            if (appointmentQueue.length === 0) {
+                list.innerHTML = `
+          <div class="rounded-2xl bg-slate-50 p-5 text-center">
+            <i data-lucide="inbox" class="w-8 h-8 mx-auto text-slate-400"></i>
+            <p class="font-bold mt-2">Queue is empty</p>
+            <p class="text-sm text-slate-500 mt-1">Appointment requests will appear here.</p>
+          </div>
+        `;
+
+                clearButton.classList.add("hidden");
+                lucide.createIcons();
+                return;
+            }
+
+            clearButton.classList.remove("hidden");
+
+            appointmentQueue.forEach(appointment => {
+                const item = document.createElement("article");
+                item.className = "rounded-2xl border border-slate-200 p-4 bg-white";
+
+                const statusLabel = appointment.syncStatus === "queued-offline"
+                    ? "Offline queue"
+                    : "Saved";
+
+                const statusClasses = appointment.syncStatus === "queued-offline"
+                    ? "bg-amber-100 text-amber-800"
+                    : "bg-emerald-100 text-emerald-800";
+
+                item.innerHTML = `
+          <div class="flex justify-between items-start gap-3">
+            <div>
+              <p class="font-extrabold">${escapeHtml(appointment.clinic)}</p>
+              <p class="text-sm text-slate-500">${escapeHtml(appointment.date)} • ${escapeHtml(appointment.time)}</p>
+            </div>
+            <span class="text-xs font-bold px-2 py-1 rounded-full ${statusClasses}">
+              ${statusLabel}
+            </span>
+          </div>
+          <p class="text-sm text-slate-700 mt-3">${escapeHtml(appointment.reason)}</p>
+          <p class="text-xs text-slate-400 mt-3">Patient: ${escapeHtml(appointment.name)}</p>
+        `;
+
+                list.appendChild(item);
+            });
+
+            lucide.createIcons();
+        }
+
+        function clearAppointmentQueue() {
+            appointmentQueue = [];
+
+            if (writeLocalStorage(STORAGE_KEYS.appointments, appointmentQueue)) {
+                renderAppointmentQueue();
+                showToast("Local appointment queue cleared.");
+            }
+        }
+
+        /*
+          ================================================================
+          Safety triage
+          ================================================================
+        */
+
+        function handleSymptomSubmit(event) {
+            event.preventDefault();
+
+            const result = document.getElementById("triageResult");
+
+            result.className = "bg-red-700 text-white rounded-3xl p-6 border border-red-800 shadow-sm";
+
+            result.innerHTML = `
+        <i data-lucide="hospital" class="w-12 h-12 mb-4"></i>
+        <h2 class="font-black text-2xl">Medical care required</h2>
+        <p class="mt-3 text-lg leading-relaxed">
+          This app cannot diagnose illnesses. Please visit your nearest public clinic immediately.
+        </p>
+        <div class="mt-5 rounded-2xl bg-white/10 p-4">
+          <p class="font-bold">Safety rule activated</p>
+          <p class="text-sm mt-1 text-red-100">
+            No diagnosis, disease prediction, or treatment recommendation has been provided.
+          </p>
+        </div>
+      `;
+
+            lucide.createIcons();
+
+            showToast("Safety routing activated. Please seek professional care.", "warning");
+        }
+
+        /*
+          ================================================================
+          Event wiring
+          ================================================================
+        */
+
+        function initializeApplication() {
+            lucide.createIcons();
+
+            updateConnectionUI();
+            updateOfflineAppointmentNotice();
+            renderAppointmentQueue();
+
+            const languageSelect = document.getElementById("languageSelect");
+            languageSelect.value = selectedLanguage;
+
+            if (!voiceEngine.isSupported()) {
+                document.getElementById("speechStatus").textContent =
+                    "Web Speech API is unavailable in this browser.";
+            }
+
+            if (window.speechSynthesis) {
+                window.speechSynthesis.onvoiceschanged = () => {
+                    voiceEngine.getVoiceForLanguage(selectedLanguage);
+                };
+            }
+
+            document.getElementById("appointmentDate").min = getTodayISODate();
+            document.getElementById("appointmentDate").value = getTodayISODate();
+
+            document.querySelectorAll("[data-page]").forEach(button => {
+                button.addEventListener("click", () => {
+                    showPage(button.dataset.page);
+                });
+            });
+
+            document.getElementById("brandButton").addEventListener("click", () => {
+                showPage("dashboard");
+            });
+
+            document.getElementById("connectionToggle").addEventListener("click", () => {
+                setOfflineMode(!isOffline);
+            });
+
+            document.getElementById("languageSelect").addEventListener(
+                "change",
+                handleLanguageChange
+            );
+
+            document.getElementById("stopSpeechButton").addEventListener("click", () => {
+                voiceEngine.stop();
+
+                document.getElementById("speechStatus").textContent = "Voice stopped.";
+                document.getElementById("speechStatus").className =
+                    "text-sm text-slate-500 mt-3 text-center";
+
+                showToast("Voice playback stopped.");
+            });
+
+            document.getElementById("appointmentForm").addEventListener(
+                "submit",
+                handleAppointmentSubmit
+            );
+
+            document.getElementById("clearQueueButton").addEventListener(
+                "click",
+                clearAppointmentQueue
+            );
+
+            document.getElementById("symptomForm").addEventListener(
+                "submit",
+                handleSymptomSubmit
+            );
+
+            document.getElementById("menuButton").addEventListener("click", () => {
+                const nav = document.getElementById("mainNav");
+                const button = document.getElementById("menuButton");
+                const isHidden = nav.classList.contains("hidden");
+
+                nav.classList.toggle("hidden", !isHidden);
+                nav.classList.toggle("block", isHidden);
+                nav.classList.toggle("md:block", true);
+
+                button.setAttribute("aria-expanded", String(isHidden));
+            });
+
+            window.addEventListener("beforeunload", () => {
+                voiceEngine.stop();
+            });
+        }
+
+        /*
+          ================================================================
+          Start
+          ================================================================
+        */
+
+        document.addEventListener("DOMContentLoaded", initializeApplication);
+    </script>
+</body>
+
+</html>
