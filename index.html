@@ -1,0 +1,1544 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0f766e">
+    <meta name="description"
+        content="Community Healthcare Companion - an offline-friendly patient health management prototype">
+    <title>Community Healthcare Companion</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        health: {
+                            50: '#f0fdfa',
+                            100: '#ccfbf1',
+                            200: '#99f6e4',
+                            500: '#14b8a6',
+                            600: '#0d9488',
+                            700: '#0f766e',
+                            800: '#115e59',
+                            900: '#134e4a'
+                        }
+                    },
+                    boxShadow: {
+                        soft: '0 10px 35px rgba(15, 118, 110, 0.10)'
+                    }
+                }
+            }
+        };
+    </script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            background: #f8fafc;
+        }
+
+        .tap-target {
+            min-height: 48px;
+            min-width: 48px;
+        }
+
+        .timeline-line {
+            position: absolute;
+            left: 20px;
+            top: 45px;
+            bottom: 0;
+            width: 3px;
+            background: #dbeafe;
+        }
+
+        .page-section {
+            display: none;
+        }
+
+        .page-section.active {
+            display: block;
+            animation: fadeIn .2s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(5px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .toast {
+            transform: translateY(120px);
+            opacity: 0;
+            pointer-events: none;
+            transition: all .3s ease;
+        }
+
+        .toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        .offline-pattern {
+            background-image:
+                linear-gradient(45deg, rgba(245, 158, 11, .08) 25%, transparent 25%),
+                linear-gradient(-45deg, rgba(245, 158, 11, .08) 25%, transparent 25%),
+                linear-gradient(45deg, transparent 75%, rgba(245, 158, 11, .08) 75%),
+                linear-gradient(-45deg, transparent 75%, rgba(245, 158, 11, .08) 75%);
+            background-size: 16px 16px;
+            background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+        }
+
+        button:focus-visible,
+        input:focus-visible,
+        select:focus-visible,
+        textarea:focus-visible {
+            outline: 3px solid #f59e0b;
+            outline-offset: 2px;
+        }
+    </style>
+</head>
+
+<body class="text-slate-800">
+
+    <!-- Global Offline Status -->
+    <div id="connectionBanner"
+        class="sticky top-0 z-50 flex min-h-11 cursor-pointer items-center justify-center gap-2 bg-emerald-700 px-4 py-2 text-sm font-bold text-white shadow"
+        role="status" aria-live="polite" title="Click to simulate online/offline mode">
+        <i data-lucide="wifi" class="h-4 w-4"></i>
+        <span id="connectionText">Status: Connected (Online)</span>
+        <span class="hidden rounded-full bg-white/20 px-2 py-0.5 text-xs font-medium sm:inline">Tap to simulate</span>
+    </div>
+
+    <!-- Header -->
+    <header class="border-b bg-white">
+        <div class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-4 sm:px-6 lg:px-8">
+            <button onclick="navigate('dashboard')" class="flex items-center gap-3 text-left tap-target"
+                aria-label="Go to dashboard">
+                <div
+                    class="flex h-11 w-11 items-center justify-center rounded-2xl bg-health-700 text-white shadow-soft">
+                    <i data-lucide="heart-pulse" class="h-6 w-6"></i>
+                </div>
+                <div>
+                    <div class="text-lg font-extrabold text-health-800">Swasthya Saathi</div>
+                    <div class="text-xs font-medium text-slate-500">Community Healthcare Companion</div>
+                </div>
+            </button>
+
+            <div class="hidden items-center gap-2 sm:flex">
+                <button onclick="openTriage()"
+                    class="tap-target flex items-center gap-2 rounded-xl bg-red-50 px-4 py-2 font-bold text-red-700 hover:bg-red-100">
+                    <i data-lucide="triangle-alert" class="h-5 w-5"></i>
+                    Symptom Check
+                </button>
+                <button onclick="showPage('profile')"
+                    class="tap-target rounded-xl border border-slate-200 px-3 py-2 text-slate-600 hover:bg-slate-50"
+                    aria-label="Profile">
+                    <i data-lucide="user-round" class="h-5 w-5"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Navigation -->
+    <nav class="border-b bg-white" aria-label="Main navigation">
+        <div class="mx-auto flex max-w-7xl gap-1 overflow-x-auto px-2 sm:px-6 lg:px-8">
+            <button data-nav="dashboard" onclick="navigate('dashboard')"
+                class="nav-btn flex min-h-14 shrink-0 items-center gap-2 border-b-4 border-health-700 px-4 font-bold text-health-700">
+                <i data-lucide="layout-dashboard" class="h-5 w-5"></i>
+                Dashboard
+            </button>
+            <button data-nav="medicines" onclick="navigate('medicines')"
+                class="nav-btn flex min-h-14 shrink-0 items-center gap-2 border-b-4 border-transparent px-4 font-bold text-slate-500 hover:text-health-700">
+                <i data-lucide="pill" class="h-5 w-5"></i>
+                Medicines
+            </button>
+            <button data-nav="appointments" onclick="navigate('appointments')"
+                class="nav-btn flex min-h-14 shrink-0 items-center gap-2 border-b-4 border-transparent px-4 font-bold text-slate-500 hover:text-health-700">
+                <i data-lucide="calendar-days" class="h-5 w-5"></i>
+                Follow-ups
+            </button>
+            <button data-nav="reports" onclick="navigate('reports')"
+                class="nav-btn flex min-h-14 shrink-0 items-center gap-2 border-b-4 border-transparent px-4 font-bold text-slate-500 hover:text-health-700">
+                <i data-lucide="file-heart" class="h-5 w-5"></i>
+                Reports
+            </button>
+            <button data-nav="profile" onclick="navigate('profile')"
+                class="nav-btn flex min-h-14 shrink-0 items-center gap-2 border-b-4 border-transparent px-4 font-bold text-slate-500 hover:text-health-700">
+                <i data-lucide="user-round" class="h-5 w-5"></i>
+                My Profile
+            </button>
+        </div>
+    </nav>
+
+    <!-- Medical Safety Banner: intentionally visible globally -->
+    <aside class="border-b border-amber-200 bg-amber-50" aria-label="Medical safety disclaimer">
+        <div
+            class="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
+            <div class="flex items-start gap-3">
+                <div class="mt-0.5 rounded-full bg-amber-200 p-1.5 text-amber-800">
+                    <i data-lucide="shield-alert" class="h-5 w-5"></i>
+                </div>
+                <div>
+                    <p class="font-extrabold text-amber-900">Important: This app is not a doctor.</p>
+                    <p class="text-sm leading-5 text-amber-800">
+                        It helps organize health information and reminders. It does not diagnose, prescribe, or replace
+                        professional medical advice.
+                    </p>
+                </div>
+            </div>
+            <button onclick="openTriage()"
+                class="tap-target shrink-0 rounded-xl bg-red-600 px-4 py-2 text-sm font-extrabold text-white shadow hover:bg-red-700">
+                I need medical help
+            </button>
+        </div>
+    </aside>
+
+    <main class="mx-auto min-h-[70vh] max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+
+        <!-- DASHBOARD -->
+        <section id="page-dashboard" class="page-section active" aria-labelledby="dashboardTitle">
+            <div class="mb-6 flex flex-col justify-between gap-4 md:flex-row md:items-end">
+                <div>
+                    <p class="mb-1 font-bold text-health-700">GOOD EVENING</p>
+                    <h1 id="dashboardTitle" class="text-3xl font-black tracking-tight text-slate-900">Hello, Ananya 👋
+                    </h1>
+                    <p class="mt-1 text-slate-600">Your health information, reminders and follow-ups in one place.</p>
+                </div>
+                <button onclick="openTriage()"
+                    class="tap-target flex items-center justify-center gap-2 rounded-xl bg-red-600 px-5 py-3 font-extrabold text-white shadow hover:bg-red-700">
+                    <i data-lucide="stethoscope" class="h-5 w-5"></i>
+                    Symptom Check
+                </button>
+            </div>
+
+            <!-- Digital Health Card -->
+            <div
+                class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-health-800 via-health-700 to-cyan-700 p-5 text-white shadow-soft sm:p-7">
+                <div class="absolute -right-12 -top-16 h-52 w-52 rounded-full bg-white/10"></div>
+                <div class="absolute -bottom-20 right-24 h-48 w-48 rounded-full bg-cyan-300/10"></div>
+
+                <div class="relative">
+                    <div class="mb-6 flex items-start justify-between gap-4">
+                        <div>
+                            <div class="mb-2 flex items-center gap-2 text-health-100">
+                                <i data-lucide="contact-round" class="h-5 w-5"></i>
+                                <span class="text-sm font-bold uppercase tracking-widest">Digital Health Card</span>
+                            </div>
+                            <h2 class="text-2xl font-black">ANANYA SEN</h2>
+                            <p class="text-health-100">Patient ID: <strong>PS02-10482</strong></p>
+                        </div>
+                        <div class="rounded-2xl bg-white p-2 text-health-800">
+                            <i data-lucide="qr-code" class="h-12 w-12"></i>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-4 border-t border-white/20 pt-5 sm:grid-cols-4">
+                        <div>
+                            <div class="text-xs font-bold uppercase text-health-100">Age</div>
+                            <div class="mt-1 text-lg font-extrabold">34 years</div>
+                        </div>
+                        <div>
+                            <div class="text-xs font-bold uppercase text-health-100">Blood Group</div>
+                            <div class="mt-1 text-lg font-extrabold">B+</div>
+                        </div>
+                        <div>
+                            <div class="text-xs font-bold uppercase text-health-100">Village / Area</div>
+                            <div class="mt-1 text-lg font-extrabold">Ward 12</div>
+                        </div>
+                        <div>
+                            <div class="text-xs font-bold uppercase text-health-100">Emergency Contact</div>
+                            <div class="mt-1 text-lg font-extrabold">Riya Sen</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
+                <button onclick="navigate('medicines')"
+                    class="group rounded-2xl border bg-white p-4 text-left shadow-sm hover:border-health-300 hover:shadow-soft">
+                    <div
+                        class="mb-3 flex h-11 w-11 items-center justify-center rounded-xl bg-purple-100 text-purple-700">
+                        <i data-lucide="pill" class="h-6 w-6"></i>
+                    </div>
+                    <div class="font-extrabold">Medicines</div>
+                    <div class="text-sm text-slate-500">3 reminders today</div>
+                </button>
+
+                <button onclick="navigate('appointments')"
+                    class="group rounded-2xl border bg-white p-4 text-left shadow-sm hover:border-health-300 hover:shadow-soft">
+                    <div class="mb-3 flex h-11 w-11 items-center justify-center rounded-xl bg-blue-100 text-blue-700">
+                        <i data-lucide="calendar-check-2" class="h-6 w-6"></i>
+                    </div>
+                    <div class="font-extrabold">Follow-up</div>
+                    <div class="text-sm text-slate-500">Next: 28 Aug</div>
+                </button>
+
+                <button onclick="navigate('reports')"
+                    class="group rounded-2xl border bg-white p-4 text-left shadow-sm hover:border-health-300 hover:shadow-soft">
+                    <div
+                        class="mb-3 flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-100 text-emerald-700">
+                        <i data-lucide="file-heart" class="h-6 w-6"></i>
+                    </div>
+                    <div class="font-extrabold">Reports</div>
+                    <div class="text-sm text-slate-500">4 saved reports</div>
+                </button>
+
+                <button onclick="openTriage()"
+                    class="group rounded-2xl border bg-white p-4 text-left shadow-sm hover:border-red-300 hover:shadow-soft">
+                    <div class="mb-3 flex h-11 w-11 items-center justify-center rounded-xl bg-red-100 text-red-700">
+                        <i data-lucide="triangle-alert" class="h-6 w-6"></i>
+                    </div>
+                    <div class="font-extrabold">Need Help?</div>
+                    <div class="text-sm text-slate-500">Get urgent guidance</div>
+                </button>
+            </div>
+
+            <!-- Today's Overview -->
+            <div class="mt-8 grid gap-6 lg:grid-cols-2">
+                <div class="rounded-2xl border bg-white p-5 shadow-sm">
+                    <div class="mb-4 flex items-center justify-between">
+                        <div>
+                            <h2 class="text-xl font-black">Today's Medicines</h2>
+                            <p class="text-sm text-slate-500">Simple reminders — always follow your clinician's
+                                instructions.</p>
+                        </div>
+                        <button onclick="navigate('medicines')" class="text-sm font-bold text-health-700">View
+                            all</button>
+                    </div>
+                    <div id="dashboardMedicineList" class="space-y-3"></div>
+                </div>
+
+                <div class="rounded-2xl border bg-white p-5 shadow-sm">
+                    <div class="mb-4">
+                        <h2 class="text-xl font-black">Next Follow-up</h2>
+                        <p class="text-sm text-slate-500">Appointments shown here are reminders, not medical advice.</p>
+                    </div>
+                    <div class="rounded-2xl bg-blue-50 p-4">
+                        <div class="flex items-start gap-4">
+                            <div
+                                class="flex h-14 w-14 shrink-0 flex-col items-center justify-center rounded-xl bg-blue-600 text-white">
+                                <span class="text-xs font-bold uppercase">Aug</span>
+                                <span class="text-xl font-black">28</span>
+                            </div>
+                            <div>
+                                <h3 class="font-extrabold text-blue-950">Community Health Centre</h3>
+                                <p class="text-sm text-blue-800">Routine follow-up</p>
+                                <p class="mt-2 flex items-center gap-1 text-sm font-bold text-blue-900">
+                                    <i data-lucide="clock-3" class="h-4 w-4"></i>
+                                    10:30 AM
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    <button onclick="navigate('appointments')"
+                        class="mt-4 w-full rounded-xl border border-blue-200 bg-white px-4 py-3 font-bold text-blue-700 hover:bg-blue-50">
+                        Manage follow-ups
+                    </button>
+                </div>
+            </div>
+
+            <!-- Medical History Timeline -->
+            <div class="mt-8 rounded-2xl border bg-white p-5 shadow-sm sm:p-6">
+                <div class="mb-6">
+                    <h2 class="text-2xl font-black">My Health Journey</h2>
+                    <p class="text-sm text-slate-500">Color-coded timeline for quick visual understanding.</p>
+                </div>
+
+                <div class="relative space-y-7">
+                    <div class="timeline-line"></div>
+
+                    <div class="relative flex gap-4">
+                        <div
+                            class="z-10 flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-emerald-500 text-white shadow">
+                            <i data-lucide="check" class="h-5 w-5"></i>
+                        </div>
+                        <div class="flex-1 rounded-2xl bg-emerald-50 p-4">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <h3 class="font-extrabold text-emerald-900">Routine Check-up</h3>
+                                <span
+                                    class="rounded-full bg-emerald-200 px-2.5 py-1 text-xs font-bold text-emerald-900">Completed</span>
+                            </div>
+                            <p class="mt-1 text-sm text-emerald-800">15 Aug 2026 · Community Health Centre</p>
+                        </div>
+                    </div>
+
+                    <div class="relative flex gap-4">
+                        <div
+                            class="z-10 flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-purple-500 text-white shadow">
+                            <i data-lucide="pill" class="h-5 w-5"></i>
+                        </div>
+                        <div class="flex-1 rounded-2xl bg-purple-50 p-4">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <h3 class="font-extrabold text-purple-900">Medicine Started</h3>
+                                <span
+                                    class="rounded-full bg-purple-200 px-2.5 py-1 text-xs font-bold text-purple-900">Active</span>
+                            </div>
+                            <p class="mt-1 text-sm text-purple-800">16 Aug 2026 · Follow prescribed instructions</p>
+                        </div>
+                    </div>
+
+                    <div class="relative flex gap-4">
+                        <div
+                            class="z-10 flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-blue-500 text-white shadow">
+                            <i data-lucide="calendar-clock" class="h-5 w-5"></i>
+                        </div>
+                        <div class="flex-1 rounded-2xl bg-blue-50 p-4">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <h3 class="font-extrabold text-blue-900">Follow-up Due</h3>
+                                <span
+                                    class="rounded-full bg-blue-200 px-2.5 py-1 text-xs font-bold text-blue-900">Upcoming</span>
+                            </div>
+                            <p class="mt-1 text-sm text-blue-800">28 Aug 2026 · 10:30 AM</p>
+                        </div>
+                    </div>
+
+                    <div class="relative flex gap-4">
+                        <div
+                            class="z-10 flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-amber-500 text-white shadow">
+                            <i data-lucide="file-text" class="h-5 w-5"></i>
+                        </div>
+                        <div class="flex-1 rounded-2xl bg-amber-50 p-4">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <h3 class="font-extrabold text-amber-900">Blood Test Report</h3>
+                                <span
+                                    class="rounded-full bg-amber-200 px-2.5 py-1 text-xs font-bold text-amber-900">Saved</span>
+                            </div>
+                            <p class="mt-1 text-sm text-amber-800">12 Aug 2026 · Report available in Reports</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- MEDICINES -->
+        <section id="page-medicines" class="page-section" aria-labelledby="medicinesTitle">
+            <div class="mb-6">
+                <p class="font-bold text-health-700">REMINDERS</p>
+                <h1 id="medicinesTitle" class="text-3xl font-black">Today's Medicines</h1>
+                <p class="mt-1 text-slate-600">Reminder only. Take medicines exactly as instructed by your healthcare
+                    professional.</p>
+            </div>
+
+            <div class="mb-6 rounded-2xl border border-purple-200 bg-purple-50 p-4">
+                <div class="flex items-start gap-3">
+                    <i data-lucide="volume-2" class="mt-0.5 h-6 w-6 shrink-0 text-purple-700"></i>
+                    <div>
+                        <p class="font-extrabold text-purple-900">Listen to Prescription</p>
+                        <p class="text-sm text-purple-800">The button below uses your browser's voice synthesis. It
+                            reads the stored reminder aloud; it does not interpret or modify a prescription.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div id="medicineList" class="grid gap-4 md:grid-cols-2"></div>
+
+            <div class="mt-8 rounded-2xl border bg-white p-5 shadow-sm">
+                <div class="mb-5">
+                    <h2 class="text-xl font-black">Add a Reminder</h2>
+                    <p class="text-sm text-slate-500">Enter the instructions given to you by a healthcare professional.
+                    </p>
+                </div>
+
+                <form id="medicineForm" class="grid gap-4 md:grid-cols-2">
+                    <label class="block">
+                        <span class="mb-1 block font-bold">Medicine name</span>
+                        <input id="medicineName" required maxlength="80"
+                            class="w-full rounded-xl border border-slate-300 px-4 py-3"
+                            placeholder="Example: Medicine name">
+                    </label>
+
+                    <label class="block">
+                        <span class="mb-1 block font-bold">Time</span>
+                        <input id="medicineTime" type="time" required
+                            class="w-full rounded-xl border border-slate-300 px-4 py-3">
+                    </label>
+
+                    <label class="block">
+                        <span class="mb-1 block font-bold">Instructions</span>
+                        <input id="medicineInstructions" required maxlength="120"
+                            class="w-full rounded-xl border border-slate-300 px-4 py-3"
+                            placeholder="Example: As prescribed by clinician">
+                    </label>
+
+                    <label class="block">
+                        <span class="mb-1 block font-bold">Pill color</span>
+                        <select id="medicineColor" class="w-full rounded-xl border border-slate-300 px-4 py-3">
+                            <option value="purple">Purple</option>
+                            <option value="blue">Blue</option>
+                            <option value="green">Green</option>
+                            <option value="orange">Orange</option>
+                            <option value="pink">Pink</option>
+                        </select>
+                    </label>
+
+                    <div class="md:col-span-2">
+                        <button type="submit"
+                            class="tap-target rounded-xl bg-health-700 px-5 py-3 font-extrabold text-white hover:bg-health-800">
+                            Save Reminder
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <!-- APPOINTMENTS -->
+        <section id="page-appointments" class="page-section" aria-labelledby="appointmentsTitle">
+            <div class="mb-6">
+                <p class="font-bold text-health-700">FOLLOW-UPS</p>
+                <h1 id="appointmentsTitle" class="text-3xl font-black">Appointments & Follow-ups</h1>
+                <p class="mt-1 text-slate-600">Keep track of appointments recommended by your healthcare team.</p>
+            </div>
+
+            <div id="appointmentList" class="mb-8 space-y-4"></div>
+
+            <div class="rounded-2xl border bg-white p-5 shadow-sm">
+                <div class="mb-5">
+                    <h2 class="text-xl font-black">Schedule a Mock Follow-up</h2>
+                    <p class="text-sm text-slate-500">This prototype stores the appointment locally. It does not book a
+                        real clinic appointment.</p>
+                </div>
+
+                <form id="appointmentForm" class="grid gap-4 md:grid-cols-2">
+                    <label>
+                        <span class="mb-1 block font-bold">Date</span>
+                        <input id="appointmentDate" type="date" required
+                            class="w-full rounded-xl border border-slate-300 px-4 py-3">
+                    </label>
+
+                    <label>
+                        <span class="mb-1 block font-bold">Time</span>
+                        <input id="appointmentTime" type="time" required
+                            class="w-full rounded-xl border border-slate-300 px-4 py-3">
+                    </label>
+
+                    <label>
+                        <span class="mb-1 block font-bold">Clinic / facility</span>
+                        <input id="appointmentFacility" required maxlength="100"
+                            class="w-full rounded-xl border border-slate-300 px-4 py-3"
+                            placeholder="Community Health Centre">
+                    </label>
+
+                    <label>
+                        <span class="mb-1 block font-bold">Reason / note</span>
+                        <input id="appointmentReason" required maxlength="120"
+                            class="w-full rounded-xl border border-slate-300 px-4 py-3" placeholder="Routine follow-up">
+                    </label>
+
+                    <div class="md:col-span-2">
+                        <button type="submit"
+                            class="tap-target rounded-xl bg-health-700 px-5 py-3 font-extrabold text-white hover:bg-health-800">
+                            Save Follow-up
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <!-- REPORTS -->
+        <section id="page-reports" class="page-section" aria-labelledby="reportsTitle">
+            <div class="mb-6">
+                <p class="font-bold text-health-700">HEALTH RECORDS</p>
+                <h1 id="reportsTitle" class="text-3xl font-black">Medical Reports</h1>
+                <p class="mt-1 text-slate-600">A simple local record of reports you want to remember.</p>
+            </div>
+
+            <div class="mb-6 grid gap-4 sm:grid-cols-3">
+                <div class="rounded-2xl bg-blue-50 p-5">
+                    <i data-lucide="file-check-2" class="mb-3 h-7 w-7 text-blue-700"></i>
+                    <div class="text-3xl font-black text-blue-900" id="reportCount">0</div>
+                    <div class="font-bold text-blue-800">Saved reports</div>
+                </div>
+                <div class="rounded-2xl bg-emerald-50 p-5">
+                    <i data-lucide="database" class="mb-3 h-7 w-7 text-emerald-700"></i>
+                    <div class="text-3xl font-black text-emerald-900">Local</div>
+                    <div class="font-bold text-emerald-800">Storage mode</div>
+                </div>
+                <div class="rounded-2xl bg-amber-50 p-5">
+                    <i data-lucide="shield-check" class="mb-3 h-7 w-7 text-amber-700"></i>
+                    <div class="text-3xl font-black text-amber-900">Private</div>
+                    <div class="font-bold text-amber-800">Prototype record</div>
+                </div>
+            </div>
+
+            <div id="reportList" class="grid gap-4 md:grid-cols-2"></div>
+
+            <div class="mt-8 rounded-2xl border bg-white p-5 shadow-sm">
+                <div class="mb-5">
+                    <h2 class="text-xl font-black">Add Report Record</h2>
+                    <p class="text-sm text-slate-500">This prototype stores only a text record in browser localStorage.
+                        No file is uploaded.</p>
+                </div>
+
+                <form id="reportForm" class="grid gap-4 md:grid-cols-2">
+                    <label>
+                        <span class="mb-1 block font-bold">Report title</span>
+                        <input id="reportTitleInput" required maxlength="100"
+                            class="w-full rounded-xl border border-slate-300 px-4 py-3" placeholder="Blood test">
+                    </label>
+
+                    <label>
+                        <span class="mb-1 block font-bold">Date</span>
+                        <input id="reportDate" type="date" required
+                            class="w-full rounded-xl border border-slate-300 px-4 py-3">
+                    </label>
+
+                    <label class="md:col-span-2">
+                        <span class="mb-1 block font-bold">Short note</span>
+                        <textarea id="reportNote" required maxlength="300" rows="3"
+                            class="w-full rounded-xl border border-slate-300 px-4 py-3"
+                            placeholder="Example: Report received from clinic. Ask clinician about results."></textarea>
+                    </label>
+
+                    <div class="md:col-span-2">
+                        <button type="submit"
+                            class="tap-target rounded-xl bg-health-700 px-5 py-3 font-extrabold text-white hover:bg-health-800">
+                            Save Report Record
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <!-- PROFILE -->
+        <section id="page-profile" class="page-section" aria-labelledby="profileTitle">
+            <div class="mb-6">
+                <p class="font-bold text-health-700">MY PROFILE</p>
+                <h1 id="profileTitle" class="text-3xl font-black">Patient Profile</h1>
+                <p class="mt-1 text-slate-600">Basic information shown to help organize your health records.</p>
+            </div>
+
+            <div class="grid gap-6 lg:grid-cols-3">
+                <div class="rounded-2xl border bg-white p-6 shadow-sm lg:col-span-2">
+                    <div class="mb-6 flex items-center gap-4">
+                        <div
+                            class="flex h-16 w-16 items-center justify-center rounded-full bg-health-100 text-health-800">
+                            <i data-lucide="user-round" class="h-8 w-8"></i>
+                        </div>
+                        <div>
+                            <h2 class="text-2xl font-black">Ananya Sen</h2>
+                            <p class="text-slate-500">Patient ID: PS02-10482</p>
+                        </div>
+                    </div>
+
+                    <div class="grid gap-4 sm:grid-cols-2">
+                        <div class="rounded-xl bg-slate-50 p-4">
+                            <div class="text-xs font-bold uppercase text-slate-500">Age</div>
+                            <div class="mt-1 text-lg font-extrabold">34 years</div>
+                        </div>
+                        <div class="rounded-xl bg-slate-50 p-4">
+                            <div class="text-xs font-bold uppercase text-slate-500">Blood Group</div>
+                            <div class="mt-1 text-lg font-extrabold">B+</div>
+                        </div>
+                        <div class="rounded-xl bg-slate-50 p-4">
+                            <div class="text-xs font-bold uppercase text-slate-500">Emergency Contact</div>
+                            <div class="mt-1 text-lg font-extrabold">Riya Sen</div>
+                        </div>
+                        <div class="rounded-xl bg-slate-50 p-4">
+                            <div class="text-xs font-bold uppercase text-slate-500">Preferred Language</div>
+                            <div class="mt-1 text-lg font-extrabold">English / Bengali</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="rounded-2xl border border-red-200 bg-red-50 p-6">
+                    <div class="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-red-100 text-red-700">
+                        <i data-lucide="phone-call" class="h-6 w-6"></i>
+                    </div>
+                    <h2 class="text-xl font-black text-red-900">Emergency Help</h2>
+                    <p class="mt-2 text-sm leading-6 text-red-800">For an immediate medical emergency, contact emergency
+                        services or go to the nearest appropriate healthcare facility.</p>
+                    <div class="mt-5 space-y-2">
+                        <a href="tel:112"
+                            class="tap-target flex items-center justify-center gap-2 rounded-xl bg-red-600 px-4 py-3 font-extrabold text-white hover:bg-red-700">
+                            <i data-lucide="phone" class="h-5 w-5"></i>
+                            Call 112
+                        </a>
+                        <a href="tel:108"
+                            class="tap-target flex items-center justify-center gap-2 rounded-xl border border-red-300 bg-white px-4 py-3 font-extrabold text-red-700 hover:bg-red-100">
+                            <i data-lucide="ambulance" class="h-5 w-5"></i>
+                            Call Ambulance 108
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-6 rounded-2xl border border-amber-200 bg-amber-50 p-5">
+                <div class="flex gap-3">
+                    <i data-lucide="info" class="mt-0.5 h-6 w-6 shrink-0 text-amber-700"></i>
+                    <div>
+                        <h2 class="font-extrabold text-amber-900">Prototype privacy notice</h2>
+                        <p class="mt-1 text-sm leading-6 text-amber-800">
+                            This hackathon prototype stores data in this browser's localStorage. It is not a production
+                            medical-record system and should not be used to store sensitive real-world clinical
+                            information.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <button onclick="clearPrototypeData()"
+                class="mt-6 rounded-xl border border-red-300 bg-white px-4 py-3 font-bold text-red-700 hover:bg-red-50">
+                Reset Prototype Data
+            </button>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t bg-slate-900 text-slate-300">
+        <div class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+            <div class="grid gap-6 md:grid-cols-3">
+                <div>
+                    <div class="flex items-center gap-2 text-white">
+                        <i data-lucide="heart-pulse" class="h-5 w-5 text-health-400"></i>
+                        <span class="font-extrabold">Swasthya Saathi</span>
+                    </div>
+                    <p class="mt-2 text-sm leading-6">A prototype for community health information management.</p>
+                </div>
+                <div>
+                    <h2 class="font-bold text-white">Safety</h2>
+                    <p class="mt-2 text-sm leading-6">This application cannot diagnose illnesses, prescribe medicines,
+                        or replace a qualified doctor or healthcare professional.</p>
+                </div>
+                <div>
+                    <h2 class="font-bold text-white">Emergency</h2>
+                    <p class="mt-2 text-sm leading-6">For emergencies, call 112 or appropriate local emergency services
+                        immediately.</p>
+                </div>
+            </div>
+            <div class="mt-7 border-t border-white/10 pt-5 text-xs text-slate-500">
+                Hackathon MVP · PS-02 Community Healthcare Companion · Frontend-only prototype
+            </div>
+        </div>
+    </footer>
+
+    <!-- TRIAGE MODAL -->
+    <div id="triageModal" class="fixed inset-0 z-[100] hidden items-center justify-center bg-slate-950/70 p-4"
+        role="dialog" aria-modal="true" aria-labelledby="triageTitle">
+        <div class="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-3xl bg-white shadow-2xl">
+            <div class="bg-red-600 p-6 text-white">
+                <div class="flex items-start justify-between gap-4">
+                    <div class="flex gap-3">
+                        <div class="rounded-full bg-white/20 p-2">
+                            <i data-lucide="triangle-alert" class="h-7 w-7"></i>
+                        </div>
+                        <div>
+                            <h2 id="triageTitle" class="text-2xl font-black">Safety First</h2>
+                            <p class="mt-1 text-red-100">Rule-based safety guidance only</p>
+                        </div>
+                    </div>
+                    <button onclick="closeTriage()" class="tap-target rounded-xl bg-white/10 p-2 hover:bg-white/20"
+                        aria-label="Close">
+                        <i data-lucide="x" class="h-6 w-6"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="p-6">
+                <div class="rounded-2xl border-2 border-red-200 bg-red-50 p-5">
+                    <p class="text-lg font-black leading-7 text-red-900">
+                        This app cannot diagnose illnesses. Please visit your nearest public clinic immediately.
+                    </p>
+                    <p class="mt-2 text-sm leading-6 text-red-800">
+                        Do not use this tool to decide whether a serious symptom is safe to ignore.
+                    </p>
+                </div>
+
+                <div class="mt-6">
+                    <h3 class="font-black">If there is an emergency</h3>
+                    <p class="mt-1 text-sm text-slate-600">Examples include severe breathing difficulty, loss of
+                        consciousness, heavy bleeding, or another situation that feels immediately life-threatening.</p>
+
+                    <div class="mt-4 grid gap-3 sm:grid-cols-2">
+                        <a href="tel:112"
+                            class="tap-target flex items-center justify-center gap-2 rounded-xl bg-red-600 px-4 py-3 font-extrabold text-white hover:bg-red-700">
+                            <i data-lucide="phone" class="h-5 w-5"></i>
+                            Emergency 112
+                        </a>
+                        <a href="tel:108"
+                            class="tap-target flex items-center justify-center gap-2 rounded-xl border border-red-300 bg-white px-4 py-3 font-extrabold text-red-700 hover:bg-red-50">
+                            <i data-lucide="ambulance" class="h-5 w-5"></i>
+                            Ambulance 108
+                        </a>
+                    </div>
+                </div>
+
+                <div class="mt-6 border-t pt-5">
+                    <h3 class="font-black">Simple safety check</h3>
+                    <p class="mt-1 text-sm text-slate-600">This does not diagnose you. It only provides a
+                        safety-oriented next step.</p>
+
+                    <div class="mt-4 space-y-3">
+                        <button onclick="triageResult(true)"
+                            class="w-full rounded-xl border-2 border-red-200 bg-red-50 p-4 text-left font-bold text-red-800 hover:bg-red-100">
+                            <span class="flex items-center gap-3">
+                                <i data-lucide="alert-circle" class="h-5 w-5"></i>
+                                I have a severe or rapidly worsening symptom
+                            </span>
+                        </button>
+                        <button onclick="triageResult(false)"
+                            class="w-full rounded-xl border-2 border-slate-200 bg-slate-50 p-4 text-left font-bold text-slate-800 hover:bg-slate-100">
+                            <span class="flex items-center gap-3">
+                                <i data-lucide="help-circle" class="h-5 w-5"></i>
+                                I am not sure what to do
+                            </span>
+                        </button>
+                    </div>
+
+                    <div id="triageResult"
+                        class="mt-4 hidden rounded-2xl bg-amber-50 p-4 text-sm font-bold leading-6 text-amber-900">
+                    </div>
+                </div>
+
+                <button onclick="closeTriage()"
+                    class="mt-6 w-full rounded-xl border border-slate-300 px-4 py-3 font-bold text-slate-700 hover:bg-slate-50">
+                    Close
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast"
+        class="toast fixed bottom-5 left-1/2 z-[150] flex w-[calc(100%-2rem)] max-w-md -translate-x-1/2 items-center gap-3 rounded-2xl bg-slate-900 px-5 py-4 text-white shadow-2xl"
+        role="alert" aria-live="assertive">
+        <div id="toastIcon" class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-emerald-500">
+            <i data-lucide="check" class="h-5 w-5"></i>
+        </div>
+        <div id="toastMessage" class="font-bold">Saved.</div>
+    </div>
+
+    <script>
+        const STORAGE_KEYS = {
+            medicines: "ps02_medicines",
+            appointments: "ps02_appointments",
+            reports: "ps02_reports",
+            offline: "ps02_offline",
+            queue: "ps02_sync_queue"
+        };
+
+        const defaultMedicines = [
+            {
+                id: "m1",
+                name: "Morning Medicine",
+                time: "08:00",
+                instructions: "Follow the dosage and timing given by your clinician.",
+                color: "purple"
+            },
+            {
+                id: "m2",
+                name: "Afternoon Medicine",
+                time: "14:00",
+                instructions: "Follow the dosage and timing given by your clinician.",
+                color: "blue"
+            },
+            {
+                id: "m3",
+                name: "Evening Medicine",
+                time: "20:00",
+                instructions: "Follow the dosage and timing given by your clinician.",
+                color: "green"
+            }
+        ];
+
+        const defaultAppointments = [
+            {
+                id: "a1",
+                date: "2026-08-28",
+                time: "10:30",
+                facility: "Community Health Centre",
+                reason: "Routine follow-up"
+            }
+        ];
+
+        const defaultReports = [
+            {
+                id: "r1",
+                title: "Blood Test Report",
+                date: "2026-08-12",
+                note: "Report received. Ask your healthcare professional about the results."
+            },
+            {
+                id: "r2",
+                title: "Routine Check-up Note",
+                date: "2026-08-15",
+                note: "Routine visit recorded in local prototype history."
+            },
+            {
+                id: "r3",
+                title: "Prescription Record",
+                date: "2026-08-16",
+                note: "Reminder created from instructions provided by healthcare professional."
+            },
+            {
+                id: "r4",
+                title: "Follow-up Record",
+                date: "2026-08-18",
+                note: "Follow-up reminder retained for the next visit."
+            }
+        ];
+
+        let isOffline = localStorage.getItem(STORAGE_KEYS.offline) === "true";
+
+        function getData(key, fallback) {
+            try {
+                const raw = localStorage.getItem(key);
+                if (!raw) {
+                    localStorage.setItem(key, JSON.stringify(fallback));
+                    return structuredClone(fallback);
+                }
+                return JSON.parse(raw);
+            } catch (error) {
+                return structuredClone(fallback);
+            }
+        }
+
+        function saveData(key, data) {
+            localStorage.setItem(key, JSON.stringify(data));
+        }
+
+        function initializeStorage() {
+            getData(STORAGE_KEYS.medicines, defaultMedicines);
+            getData(STORAGE_KEYS.appointments, defaultAppointments);
+            getData(STORAGE_KEYS.reports, defaultReports);
+            getData(STORAGE_KEYS.queue, []);
+            localStorage.setItem(STORAGE_KEYS.offline, String(isOffline));
+        }
+
+        function formatDate(dateString) {
+            if (!dateString) return "";
+            const date = new Date(dateString + "T00:00:00");
+            return date.toLocaleDateString("en-IN", {
+                day: "numeric",
+                month: "short",
+                year: "numeric"
+            });
+        }
+
+        function formatTime(timeString) {
+            if (!timeString) return "";
+            const [hour, minute] = timeString.split(":").map(Number);
+            const date = new Date();
+            date.setHours(hour, minute, 0, 0);
+            return date.toLocaleTimeString("en-IN", {
+                hour: "numeric",
+                minute: "2-digit"
+            });
+        }
+
+        function escapeHTML(value) {
+            return String(value)
+                .replaceAll("&", "&amp;")
+                .replaceAll("<", "&lt;")
+                .replaceAll(">", "&gt;")
+                .replaceAll('"', "&quot;")
+                .replaceAll("'", "&#039;");
+        }
+
+        function colorClasses(color) {
+            const map = {
+                purple: {
+                    bg: "bg-purple-100",
+                    icon: "text-purple-700",
+                    border: "border-purple-200",
+                    dot: "bg-purple-500"
+                },
+                blue: {
+                    bg: "bg-blue-100",
+                    icon: "text-blue-700",
+                    border: "border-blue-200",
+                    dot: "bg-blue-500"
+                },
+                green: {
+                    bg: "bg-emerald-100",
+                    icon: "text-emerald-700",
+                    border: "border-emerald-200",
+                    dot: "bg-emerald-500"
+                },
+                orange: {
+                    bg: "bg-orange-100",
+                    icon: "text-orange-700",
+                    border: "border-orange-200",
+                    dot: "bg-orange-500"
+                },
+                pink: {
+                    bg: "bg-pink-100",
+                    icon: "text-pink-700",
+                    border: "border-pink-200",
+                    dot: "bg-pink-500"
+                }
+            };
+            return map[color] || map.purple;
+        }
+
+        function navigate(page) {
+            document.querySelectorAll(".page-section").forEach(section => {
+                section.classList.remove("active");
+            });
+
+            const target = document.getElementById("page-" + page);
+            if (target) {
+                target.classList.add("active");
+            }
+
+            document.querySelectorAll(".nav-btn").forEach(button => {
+                const selected = button.dataset.nav === page;
+                button.classList.toggle("border-health-700", selected);
+                button.classList.toggle("text-health-700", selected);
+                button.classList.toggle("border-transparent", !selected);
+                button.classList.toggle("text-slate-500", !selected);
+            });
+
+            window.scrollTo({top: 0, behavior: "smooth"});
+
+            if (page === "dashboard") renderDashboardMedicines();
+            if (page === "medicines") renderMedicines();
+            if (page === "appointments") renderAppointments();
+            if (page === "reports") renderReports();
+
+            lucide.createIcons();
+        }
+
+        function showPage(page) {
+            navigate(page);
+        }
+
+        function renderDashboardMedicines() {
+            const medicines = getData(STORAGE_KEYS.medicines, defaultMedicines);
+            const container = document.getElementById("dashboardMedicineList");
+
+            container.innerHTML = medicines
+                .sort((a, b) => a.time.localeCompare(b.time))
+                .slice(0, 3)
+                .map(medicine => {
+                    const c = colorClasses(medicine.color);
+                    return `
+            <div class="flex items-center gap-3 rounded-xl border ${c.border} bg-slate-50 p-3">
+              <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${c.bg} ${c.icon}">
+                <i data-lucide="pill" class="h-5 w-5"></i>
+              </div>
+              <div class="min-w-0 flex-1">
+                <div class="font-extrabold">${escapeHTML(medicine.name)}</div>
+                <div class="text-xs text-slate-500">${escapeHTML(formatTime(medicine.time))}</div>
+              </div>
+              <span class="rounded-full bg-slate-200 px-2 py-1 text-xs font-bold text-slate-700">Reminder</span>
+            </div>
+          `;
+                })
+                .join("");
+
+            lucide.createIcons();
+        }
+
+        function renderMedicines() {
+            const medicines = getData(STORAGE_KEYS.medicines, defaultMedicines);
+            const container = document.getElementById("medicineList");
+
+            if (!medicines.length) {
+                container.innerHTML = `
+          <div class="rounded-2xl border bg-white p-6 text-center text-slate-500 md:col-span-2">
+            No medicine reminders saved yet.
+          </div>
+        `;
+                return;
+            }
+
+            container.innerHTML = medicines
+                .sort((a, b) => a.time.localeCompare(b.time))
+                .map(medicine => {
+                    const c = colorClasses(medicine.color);
+
+                    return `
+            <article class="rounded-2xl border ${c.border} bg-white p-5 shadow-sm">
+              <div class="flex items-start gap-4">
+                <div class="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl ${c.bg} ${c.icon}">
+                  <i data-lucide="pill" class="h-8 w-8"></i>
+                </div>
+
+                <div class="min-w-0 flex-1">
+                  <div class="flex flex-wrap items-start justify-between gap-2">
+                    <div>
+                      <h2 class="text-xl font-black">${escapeHTML(medicine.name)}</h2>
+                      <div class="mt-1 flex items-center gap-1 font-bold text-slate-600">
+                        <i data-lucide="clock-3" class="h-4 w-4"></i>
+                        ${escapeHTML(formatTime(medicine.time))}
+                      </div>
+                    </div>
+                    <span class="rounded-full ${c.bg} px-3 py-1 text-xs font-bold ${c.icon}">Today</span>
+                  </div>
+
+                  <p class="mt-3 rounded-xl bg-slate-50 p-3 text-sm leading-6 text-slate-700">
+                    ${escapeHTML(medicine.instructions)}
+                  </p>
+
+                  <div class="mt-4 flex flex-wrap gap-2">
+                    <button onclick="speakPrescription('${medicine.id}')" class="tap-target flex items-center gap-2 rounded-xl bg-health-700 px-4 py-2.5 font-bold text-white hover:bg-health-800">
+                      <i data-lucide="volume-2" class="h-5 w-5"></i>
+                      Listen to Prescription
+                    </button>
+                    <button onclick="deleteMedicine('${medicine.id}')" class="tap-target flex items-center gap-2 rounded-xl border border-red-200 px-4 py-2.5 font-bold text-red-700 hover:bg-red-50">
+                      <i data-lucide="trash-2" class="h-5 w-5"></i>
+                      Remove
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </article>
+          `;
+                })
+                .join("");
+
+            lucide.createIcons();
+        }
+
+        function speakPrescription(id) {
+            const medicines = getData(STORAGE_KEYS.medicines, defaultMedicines);
+            const medicine = medicines.find(item => item.id === id);
+
+            if (!medicine) return;
+
+            if (!("speechSynthesis" in window)) {
+                showToast("Voice playback is not supported by this browser.", "warning");
+                return;
+            }
+
+            window.speechSynthesis.cancel();
+
+            const message =
+                "Medicine reminder. " +
+                medicine.name +
+                ". Scheduled at " +
+                formatTime(medicine.time) +
+                ". Instructions: " +
+                medicine.instructions +
+                ". This is a reminder only. Follow your healthcare professional's instructions.";
+
+            const utterance = new SpeechSynthesisUtterance(message);
+            utterance.lang = "en-IN";
+            utterance.rate = 0.9;
+            utterance.pitch = 1;
+
+            window.speechSynthesis.speak(utterance);
+            showToast("Reading the reminder aloud.");
+        }
+
+        function deleteMedicine(id) {
+            const medicines = getData(STORAGE_KEYS.medicines, defaultMedicines);
+            const updated = medicines.filter(item => item.id !== id);
+            saveData(STORAGE_KEYS.medicines, updated);
+
+            if (isOffline) {
+                addToOfflineQueue({
+                    type: "medicine-delete",
+                    payload: {id}
+                });
+                showToast("Removed locally. Synced to local queue.", "offline");
+            } else {
+                showToast("Medicine reminder removed.");
+            }
+
+            renderMedicines();
+            renderDashboardMedicines();
+        }
+
+        function renderAppointments() {
+            const appointments = getData(STORAGE_KEYS.appointments, defaultAppointments);
+            const container = document.getElementById("appointmentList");
+
+            appointments.sort((a, b) => {
+                return `${a.date} ${a.time}`.localeCompare(`${b.date} ${b.time}`);
+            });
+
+            if (!appointments.length) {
+                container.innerHTML = `
+          <div class="rounded-2xl border bg-white p-6 text-center text-slate-500">
+            No follow-ups saved.
+          </div>
+        `;
+                return;
+            }
+
+            container.innerHTML = appointments.map(appointment => `
+        <article class="rounded-2xl border bg-white p-5 shadow-sm">
+          <div class="flex flex-col gap-4 sm:flex-row sm:items-center">
+            <div class="flex h-16 w-16 shrink-0 flex-col items-center justify-center rounded-2xl bg-blue-100 text-blue-800">
+              <span class="text-xs font-bold uppercase">${escapeHTML(new Date(appointment.date + "T00:00:00").toLocaleDateString("en-IN", {month: "short"}))}</span>
+              <span class="text-2xl font-black">${escapeHTML(new Date(appointment.date + "T00:00:00").getDate())}</span>
+            </div>
+
+            <div class="flex-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <h2 class="text-xl font-black">${escapeHTML(appointment.facility)}</h2>
+                <span class="rounded-full bg-blue-100 px-2.5 py-1 text-xs font-bold text-blue-800">Follow-up</span>
+              </div>
+              <p class="mt-1 text-slate-600">${escapeHTML(appointment.reason)}</p>
+              <p class="mt-2 flex items-center gap-1 text-sm font-bold text-blue-700">
+                <i data-lucide="clock-3" class="h-4 w-4"></i>
+                ${escapeHTML(formatTime(appointment.time))}
+              </p>
+            </div>
+
+            <button onclick="deleteAppointment('${appointment.id}')" class="tap-target flex items-center justify-center gap-2 rounded-xl border border-red-200 px-4 py-2.5 font-bold text-red-700 hover:bg-red-50">
+              <i data-lucide="trash-2" class="h-5 w-5"></i>
+              Remove
+            </button>
+          </div>
+        </article>
+      `).join("");
+
+            lucide.createIcons();
+        }
+
+        function deleteAppointment(id) {
+            const appointments = getData(STORAGE_KEYS.appointments, defaultAppointments);
+            saveData(STORAGE_KEYS.appointments, appointments.filter(item => item.id !== id));
+
+            if (isOffline) {
+                addToOfflineQueue({
+                    type: "appointment-delete",
+                    payload: {id}
+                });
+                showToast("Removed locally. Synced to local queue.", "offline");
+            } else {
+                showToast("Follow-up removed.");
+            }
+
+            renderAppointments();
+        }
+
+        function renderReports() {
+            const reports = getData(STORAGE_KEYS.reports, defaultReports);
+            const container = document.getElementById("reportList");
+            document.getElementById("reportCount").textContent = reports.length;
+
+            if (!reports.length) {
+                container.innerHTML = `
+          <div class="rounded-2xl border bg-white p-6 text-center text-slate-500 md:col-span-2">
+            No report records saved.
+          </div>
+        `;
+                return;
+            }
+
+            container.innerHTML = reports
+                .sort((a, b) => b.date.localeCompare(a.date))
+                .map(report => `
+          <article class="rounded-2xl border bg-white p-5 shadow-sm">
+            <div class="flex gap-4">
+              <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-blue-100 text-blue-700">
+                <i data-lucide="file-text" class="h-6 w-6"></i>
+              </div>
+              <div class="min-w-0 flex-1">
+                <div class="flex flex-wrap items-start justify-between gap-2">
+                  <h2 class="font-black">${escapeHTML(report.title)}</h2>
+                  <span class="text-xs font-bold text-slate-500">${escapeHTML(formatDate(report.date))}</span>
+                </div>
+                <p class="mt-2 text-sm leading-6 text-slate-600">${escapeHTML(report.note)}</p>
+                <button onclick="deleteReport('${report.id}')" class="mt-4 flex items-center gap-2 text-sm font-bold text-red-700 hover:text-red-800">
+                  <i data-lucide="trash-2" class="h-4 w-4"></i>
+                  Delete record
+                </button>
+              </div>
+            </div>
+          </article>
+        `)
+                .join("");
+
+            lucide.createIcons();
+        }
+
+        function deleteReport(id) {
+            const reports = getData(STORAGE_KEYS.reports, defaultReports);
+            saveData(STORAGE_KEYS.reports, reports.filter(item => item.id !== id));
+
+            if (isOffline) {
+                addToOfflineQueue({
+                    type: "report-delete",
+                    payload: {id}
+                });
+                showToast("Deleted locally. Synced to local queue.", "offline");
+            } else {
+                showToast("Report record deleted.");
+            }
+
+            renderReports();
+        }
+
+        function addToOfflineQueue(item) {
+            const queue = getData(STORAGE_KEYS.queue, []);
+            queue.push({
+                id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now()),
+                timestamp: new Date().toISOString(),
+                ...item
+            });
+            saveData(STORAGE_KEYS.queue, queue);
+        }
+
+        function updateConnectionUI() {
+            const banner = document.getElementById("connectionBanner");
+            const text = document.getElementById("connectionText");
+
+            if (isOffline) {
+                banner.className = "offline-pattern sticky top-0 z-50 flex min-h-11 cursor-pointer items-center justify-center gap-2 bg-amber-500 px-4 py-2 text-sm font-bold text-amber-950 shadow";
+                text.textContent = "Status: Disconnected (Offline Mode Enabled)";
+            } else {
+                banner.className = "sticky top-0 z-50 flex min-h-11 cursor-pointer items-center justify-center gap-2 bg-emerald-700 px-4 py-2 text-sm font-bold text-white shadow";
+                text.textContent = "Status: Connected (Online)";
+            }
+
+            const icon = banner.querySelector("[data-lucide]");
+            if (icon) {
+                icon.setAttribute("data-lucide", isOffline ? "wifi-off" : "wifi");
+            }
+
+            lucide.createIcons();
+        }
+
+        function toggleConnection() {
+            isOffline = !isOffline;
+            localStorage.setItem(STORAGE_KEYS.offline, String(isOffline));
+            updateConnectionUI();
+
+            if (isOffline) {
+                showToast("Offline Mode Enabled. New entries will stay on this device.", "offline");
+            } else {
+                const queue = getData(STORAGE_KEYS.queue, []);
+                if (queue.length > 0) {
+                    showToast(`${queue.length} item(s) remain in the local sync queue.`);
+                } else {
+                    showToast("Status: Connected (Online).");
+                }
+            }
+        }
+
+        function openTriage() {
+            const modal = document.getElementById("triageModal");
+            modal.classList.remove("hidden");
+            modal.classList.add("flex");
+            document.body.classList.add("overflow-hidden");
+            document.getElementById("triageResult").classList.add("hidden");
+            lucide.createIcons();
+        }
+
+        function closeTriage() {
+            const modal = document.getElementById("triageModal");
+            modal.classList.add("hidden");
+            modal.classList.remove("flex");
+            document.body.classList.remove("overflow-hidden");
+        }
+
+        function triageResult(severe) {
+            const result = document.getElementById("triageResult");
+            result.classList.remove("hidden");
+
+            if (severe) {
+                result.className = "mt-4 rounded-2xl border-2 border-red-200 bg-red-50 p-4 text-sm font-bold leading-6 text-red-900";
+                result.innerHTML = `
+          <strong>Urgent action:</strong> This app cannot assess the seriousness of your condition.
+          Please visit your nearest public clinic immediately. If you believe this is an emergency,
+          call <a href="tel:112" class="underline">112</a> or <a href="tel:108" class="underline">108</a>.
+        `;
+            } else {
+                result.className = "mt-4 rounded-2xl border-2 border-amber-200 bg-amber-50 p-4 text-sm font-bold leading-6 text-amber-900";
+                result.innerHTML = `
+          <strong>Next step:</strong> This app cannot diagnose illnesses.
+          Please contact a qualified healthcare professional or visit your nearest public clinic
+          for assessment, especially if symptoms persist or worsen.
+        `;
+            }
+        }
+
+        function showToast(message, type = "success") {
+            const toast = document.getElementById("toast");
+            const iconContainer = document.getElementById("toastIcon");
+            const messageElement = document.getElementById("toastMessage");
+
+            messageElement.textContent = message;
+
+            iconContainer.className = type === "offline"
+                ? "flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-amber-500"
+                : type === "warning"
+                    ? "flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-red-500"
+                    : "flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-emerald-500";
+
+            iconContainer.innerHTML = type === "offline"
+                ? '<i data-lucide="database" class="h-5 w-5"></i>'
+                : type === "warning"
+                    ? '<i data-lucide="triangle-alert" class="h-5 w-5"></i>'
+                    : '<i data-lucide="check" class="h-5 w-5"></i>';
+
+            lucide.createIcons();
+
+            toast.classList.add("show");
+
+            clearTimeout(window.toastTimer);
+            window.toastTimer = setTimeout(() => {
+                toast.classList.remove("show");
+            }, 3200);
+        }
+
+        function generateId(prefix) {
+            return prefix + "-" + Date.now() + "-" + Math.random().toString(36).slice(2, 8);
+        }
+
+        function handleMedicineSubmit(event) {
+            event.preventDefault();
+
+            const medicine = {
+                id: generateId("m"),
+                name: document.getElementById("medicineName").value.trim(),
+                time: document.getElementById("medicineTime").value,
+                instructions: document.getElementById("medicineInstructions").value.trim(),
+                color: document.getElementById("medicineColor").value
+            };
+
+            const medicines = getData(STORAGE_KEYS.medicines, defaultMedicines);
+            medicines.push(medicine);
+            saveData(STORAGE_KEYS.medicines, medicines);
+
+            if (isOffline) {
+                addToOfflineQueue({
+                    type: "medicine-create",
+                    payload: medicine
+                });
+                showToast("Saved locally. Synced to local queue.", "offline");
+            } else {
+                showToast("Medicine reminder saved.");
+            }
+
+            event.target.reset();
+            renderMedicines();
+            renderDashboardMedicines();
+        }
+
+        function handleAppointmentSubmit(event) {
+            event.preventDefault();
+
+            const appointment = {
+                id: generateId("a"),
+                date: document.getElementById("appointmentDate").value,
+                time: document.getElementById("appointmentTime").value,
+                facility: document.getElementById("appointmentFacility").value.trim(),
+                reason: document.getElementById("appointmentReason").value.trim()
+            };
+
+            const appointments = getData(STORAGE_KEYS.appointments, defaultAppointments);
+            appointments.push(appointment);
+            saveData(STORAGE_KEYS.appointments, appointments);
+
+            if (isOffline) {
+                addToOfflineQueue({
+                    type: "appointment-create",
+                    payload: appointment
+                });
+                showToast("Saved locally. Synced to local queue.", "offline");
+            } else {
+                showToast("Follow-up saved.");
+            }
+
+            event.target.reset();
+            renderAppointments();
+        }
+
+        function handleReportSubmit(event) {
+            event.preventDefault();
+
+            const report = {
+                id: generateId("r"),
+                title: document.getElementById("reportTitleInput").value.trim(),
+                date: document.getElementById("reportDate").value,
+                note: document.getElementById("reportNote").value.trim()
+            };
+
+            const reports = getData(STORAGE_KEYS.reports, defaultReports);
+            reports.push(report);
+            saveData(STORAGE_KEYS.reports, reports);
+
+            if (isOffline) {
+                addToOfflineQueue({
+                    type: "report-create",
+                    payload: report
+                });
+                showToast("Saved locally. Synced to local queue.", "offline");
+            } else {
+                showToast("Report record saved.");
+            }
+
+            event.target.reset();
+            renderReports();
+        }
+
+        function clearPrototypeData() {
+            const confirmed = window.confirm(
+                "Reset all prototype data stored in this browser? This cannot be undone."
+            );
+
+            if (!confirmed) return;
+
+            Object.values(STORAGE_KEYS).forEach(key => localStorage.removeItem(key));
+
+            isOffline = false;
+            initializeStorage();
+            renderMedicines();
+            renderAppointments();
+            renderReports();
+            renderDashboardMedicines();
+            updateConnectionUI();
+            showToast("Prototype data has been reset.");
+            navigate("dashboard");
+        }
+
+        function setupEventListeners() {
+            document.getElementById("connectionBanner").addEventListener("click", toggleConnection);
+
+            document.getElementById("medicineForm").addEventListener("submit", handleMedicineSubmit);
+            document.getElementById("appointmentForm").addEventListener("submit", handleAppointmentSubmit);
+            document.getElementById("reportForm").addEventListener("submit", handleReportSubmit);
+
+            document.addEventListener("keydown", event => {
+                if (event.key === "Escape") {
+                    closeTriage();
+                }
+            });
+
+            document.getElementById("triageModal").addEventListener("click", event => {
+                if (event.target.id === "triageModal") {
+                    closeTriage();
+                }
+            });
+        }
+
+        function initializeApp() {
+            initializeStorage();
+            updateConnectionUI();
+            renderDashboardMedicines();
+            renderMedicines();
+            renderAppointments();
+            renderReports();
+            setupEventListeners();
+            lucide.createIcons();
+
+            const today = new Date().toISOString().split("T")[0];
+            document.getElementById("appointmentDate").min = today;
+            document.getElementById("reportDate").max = today;
+        }
+
+        document.addEventListener("DOMContentLoaded", initializeApp);
+    </script>
+</body>
+
+</html>
